@@ -3,6 +3,7 @@
 - Fixed: with Companions, each hero's buffs stand beside that hero's portrait instead of in one line down the screen.
 - New: the game's mercenaries show their buffs too.
 - Improved: the time left is written inside each icon, so the rows are slimmer.
+- New: switches to show the buffs of your hero, the mercenaries and the companions.
 
 ## v0.1.0 (2026-12-12)
 

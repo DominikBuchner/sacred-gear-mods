@@ -46,7 +46,9 @@ end
 local DEMO = {2, 27, 31, 32, 21, 22, 1089, 1052}
 local demo_start
 
-local function collect(c, out, now)
+-- kind: 'hero', 'mercenaries' or 'companions'; one the player switched off collects nothing (its place stays)
+local function collect(c, out, now, kind)
+    if not setting('show_' .. kind, true) then return end
     local id = c.id
     for _, b in ipairs(gear.buffs.list(c) or {}) do
         local l = b.ability and look(b.ability)
@@ -99,7 +101,7 @@ local function build()
     local rows, sig = {}, {}
     for _, c in ipairs(game_column()) do
         local list = {}
-        collect(c, list, now)
+        collect(c, list, now, #rows == 0 and 'hero' or 'mercenaries')
         local row = {buffs = {}}
         for _, b in ipairs(list) do
             local whole = math.ceil(b.left)
@@ -134,9 +136,9 @@ local function read()
     read_at = gear.time()
     column, beside = {}, {}
     local sig = {tostring(setting('bar', 'step')), tostring(setting('text', true))}
-    local function take(c)
+    local function take(c, kind)
         local list = {}
-        collect(c, list, now)
+        collect(c, list, now, kind)
         for _, b in ipairs(list) do
             local still = b.total <= 0 or setting('frozen', false)
             b.ends = not still and now + b.left or nil
@@ -147,10 +149,10 @@ local function read()
         sig[#sig + 1] = ';'
         return {id = c.id, buffs = list}
     end
-    for i, c in ipairs(game_column()) do column[i] = take(c) end
+    for i, c in ipairs(game_column()) do column[i] = take(c, i == 1 and 'hero' or 'mercenaries') end
     for _, at in ipairs(ask.list or {}) do
         local c = gear.world.object(at.id)
-        if c then beside[at.id] = take(c) end
+        if c then beside[at.id] = take(c, 'companions') end
     end
     version = table.concat(sig, ' ')
 end
@@ -201,7 +203,8 @@ end
 local function draw_gear()
     local now = gear.time()
     ask.list = nil
-    gear.emit('companions.portraits', ask)
+    -- not asked, Companions keeps no room beside its portraits
+    if setting('show_companions', true) then gear.emit('companions.portraits', ask) end
     if now - read_at >= READ_EVERY or now < read_at then read() end
     local any, height = false, 34
     for i, row in ipairs(column) do
@@ -215,7 +218,7 @@ local function draw_gear()
     if w and w.drawn then x, y = (w.x or 0) + (w.frame_x or 0), (w.y or 0) + (w.frame_y or 0) + 16 end
     local p = ui.panel('buffs', 'Buffs', math.floor(x - 8 - COLUMNS * 34), math.floor(y), COLUMNS * 34, height,
         {bare = true, min_height = 34})
-    ui.group('buffs', version .. ' ' .. p.x .. ' ' .. p.y .. ' ' .. tostring(ask.version), function()
+    ui.group('buffs', version .. ' ' .. p.x .. ' ' .. p.y .. ' ' .. tostring(ask.list and ask.version), function()
         for i, r in ipairs(column) do row_boxes(r, p.x + COLUMNS * 34, p.y + (i - 1) * ROW) end
         for _, at in ipairs(ask.list or {}) do
             local r = beside[at.id]
