@@ -38,6 +38,7 @@ The pictures are screenshots from the game, taken by a script ([how](docs/Screen
 | [**Improved shops**](docs/mods/improved-shops.md) | <img src="docs/images/improved-shops.jpg" width="220" alt="Improved shops"> | Merchants that sell gear sometimes stock magic and rare pieces made for your hero's level. They stay until the game resets the shop, so reopening it shows the same wares. |
 | [**Town Portal**](docs/mods/town-portal.md) | <img src="docs/images/town-portal.jpg" width="220" alt="Town Portal"> | The Town Portal Scroll: reading it saves where you stand and opens the game's list of teleport portals you have found, as a window for mouse, keys and controller. You arrive at the portal you pick, a portal of the mod opens there, and stepping through takes you back. Sold by merchants. Single player and network games. |
 | [**No global cooldown**](docs/mods/no-global-cooldown.md) | | Every combat art and spell keeps its own cooldown: using one no longer puts the others of its group on cooldown. For your hero and your companions. |
+| **Buff watch** | | The buffs on your hero and companions as small boxes with the time left and a tooltip. Move it in the layout editor (ALT). |
 | [**NPC example**](docs/mods/npc-example.md) | <img src="docs/images/npc-example.jpg" width="220" alt="NPC example"> | A custom NPC to read and copy: Nirael the Collector has a name of her own, dialog pages whose buttons open a window of the mod, and walks between two places by the game's clock. Click her to talk; Ctrl+Shift+M calls her. Single player and network games. |
 | [**Spell tuning**](docs/mods/spell-tuning.md) | <img src="docs/images/spell-tuning.jpg" width="220" alt="Spell tuning"> | Shorten or strengthen root, stun, fear, spell strength and damage by who casts the spell: you, companions, enemies, neutrals or traps. Single player. |
 | [**Minimap**](docs/mods/minimap.md) | <img src="docs/images/minimap.jpg" width="220" alt="Minimap"> | The game's world map as a round or square overlay that follows the hero, with zoom levels, a frame and compass, and the trader symbols. |
@@ -101,6 +102,8 @@ Each mod is a folder in `src`: `mod.lua` is the manifest (id, version, settings,
 | `src/autosave_selftest` | Automation self test of the autosave mod |
 | `src/npc-example` | An example of Sacred Gear's custom NPCs (`gear.npc`). [Doc](docs/mods/npc-example.md) |
 | `src/npc-example_selftest` | Automation self test of the NPC example |
+| `src/buffwatch` | Buffs of the hero and companions on screen. |
+| `src/buffwatch_selftest` | Automation self test and frame time measurement of Buff watch |
 | `src/town-portal` | Town Portal Scroll and portal. [Doc](docs/mods/town-portal.md) |
 | `src/town-portal_selftest` | Automation self test of Town Portal |
 | `src/item-effects` | An example of effects on items and heroes (`gear.pfx.bind`): a thunder warhammer and a set with a poison mist. [Doc](docs/mods/item-effects.md) |

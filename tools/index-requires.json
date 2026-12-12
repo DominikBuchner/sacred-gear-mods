@@ -17,6 +17,9 @@
   "bounty": [
     "sacred-gear>=0.4.1"
   ],
+  "buffwatch": [
+    "sacred-gear>=0.32.0"
+  ],
   "buildsharer": [
     "sacred-gear>=0.4.1"
   ],
