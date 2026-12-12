@@ -7,7 +7,6 @@ local ui, party = gear.ui, gear.party
 local BOX = 30          -- the height of a box's picture, dp: the steps of the 'step' shade
 local COLUMNS = 6       -- boxes per line of a hero's row
 local ROW = 132         -- from one portrait to the next, in the game's column and in the companions'
-local STRIP = 68        -- the room asked for left of a companion's portrait: two boxes side by side
 
 -- buffs run on the game's time, which stops with the game (older Gear: real time)
 local function clock() return gear.clock and gear.clock.game() or gear.time() end
@@ -129,7 +128,7 @@ local doc, last_sig
 local READ_EVERY = 0.2
 local read_at, version = 0, ''
 local column, beside = {}, {}       -- the buffs of the game's column (in its order) and of each companion (by creature id)
-local ask = {room = STRIP}          -- the question to Companions, answered into the same table
+local ask = {}                      -- the question to Companions, answered into the same table
 
 local function read()
     local now = clock()
@@ -188,15 +187,27 @@ local function row_boxes(r, right, y)
     end
 end
 
--- A companion's strip, left of its portrait: two boxes a line, or three smaller ones when there are more than six.
+-- A companion's boxes: left of the portrait, or under it when Companions puts the portraits side by side. They keep a
+-- readable size at small portraits, and get smaller only when there are more than fit.
+local function strip_scale(s) return math.max(s, 0.7) end
+
 local function strip_boxes(r, at, s)
-    local columns, size, step_x, step_y = 2, 30, 34, 32
-    if #r.buffs > 8 then columns, size, step_x, step_y = 3, 21, 22, 24 end
+    local k = strip_scale(s)
+    local w, h = (s < 0.7 and 3 or 2) * 34 * k, ROW * s
+    if at.below then w, h = 96 * s + 6, 64 * k end
+    local b_scale = k
+    local function fit() return math.max(1, math.floor(w / (34 * b_scale) + 0.01)), math.max(1, math.floor(h / (32 * b_scale) + 0.01)) end
+    local columns, lines = fit()
+    while columns * lines < #r.buffs and b_scale > 0.6 do
+        b_scale = b_scale * 0.9
+        columns, lines = fit()
+    end
     for i, b in ipairs(r.buffs) do
-        if i > 15 then break end
-        local n = i - 1
-        local x = at.x - (STRIP - n % columns * step_x) * s
-        box(r, b, x, at.y + math.floor(n / columns) * step_y * s, size * s)
+        if i > columns * lines then break end
+        local col, line = (i - 1) % columns, math.floor((i - 1) / columns)
+        local x, y = at.x - (columns - col) * 34 * b_scale, at.y + line * 32 * b_scale
+        if at.below then x, y = at.x + col * 34 * b_scale, at.y + 116 * s + line * 32 * b_scale end
+        box(r, b, x, y, 30 * b_scale)
     end
 end
 
@@ -204,7 +215,13 @@ local function draw_gear()
     local now = gear.time()
     ask.list = nil
     -- not asked, Companions keeps no room beside its portraits
-    if setting('show_companions', true) then gear.emit('companions.portraits', ask) end
+    if setting('show_companions', true) then
+        -- the room is asked for in units of a full-size portrait; the size is the last answer's
+        local s = ask.scale or 1
+        local k = strip_scale(s)
+        ask.room, ask.below = (s < 0.7 and 3 or 2) * 34 * k / s, 64 * k / s
+        gear.emit('companions.portraits', ask)
+    end
     if now - read_at >= READ_EVERY or now < read_at then read() end
     local any, height = false, 34
     for i, row in ipairs(column) do
