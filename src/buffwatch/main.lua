@@ -30,7 +30,7 @@ local function look(ability)
     local a = ability and gear.data.abilities[ability]
     local name = a and gear.text.get(a.name_text)
     local image = a and gear.classes.art_icon(ability)
-    l = {name = name or ('Effect ' .. tostring(ability)), icon = image and ('gear:image/' .. image) or ''}
+    l = {name = name or ('Effect ' .. tostring(ability)), image = image, icon = image and ('gear:image/' .. image) or ''}
     l.short = l.name:sub(1, 4)
     looks[ability] = l
     return l
@@ -45,7 +45,7 @@ local function collect(c, out, now)
     for _, b in ipairs(gear.buffs.list(c) or {}) do
         local l = b.ability and look(b.ability)
         out[#out + 1] = {key = 'g' .. b.key, name = l and l.name or b.id, short = l and l.short or b.key:sub(1, 4),
-            icon = l and l.icon or '', left = b.left, total = b.seconds}
+            icon = l and l.icon or '', image = l and l.image, left = b.left, total = b.seconds}
     end
     local by = timed[id]
     if by then
@@ -55,7 +55,7 @@ local function collect(c, out, now)
                 by[source] = nil
             else
                 local l = look(source)
-                out[#out + 1] = {key = 'e' .. source, name = l.name, short = l.short, icon = l.icon, left = left, total = t.total}
+                out[#out + 1] = {key = 'e' .. source, name = l.name, short = l.short, icon = l.icon, image = l.image, left = left, total = t.total}
             end
         end
     end
@@ -68,7 +68,7 @@ local function collect(c, out, now)
             -- lengths and starts differ, so the boxes do not all change in the same frame
             local total = 20 + (i * 7 + id * 3) % 41
             local left = total - (passed + i * 1.37 + id * 0.61) % total
-            out[#out + 1] = {key = 'd' .. i, name = l.name, short = l.short, icon = l.icon, left = left, total = total}
+            out[#out + 1] = {key = 'd' .. i, name = l.name, short = l.short, icon = l.icon, image = l.image, left = left, total = total}
         end
     end
     table.sort(out, function(a, b) return a.key < b.key end)
@@ -108,10 +108,67 @@ local function build()
     return rows, table.concat(sig)
 end
 
-local doc, last_sig, placed
+local doc, last_sig
+
+-- The same boxes drawn by Gear itself (gear.ui): the buffs are read a few times a second, the boxes are kept as a group until
+-- something changes, and Gear moves the shades and numbers every frame by itself.
+local READ_EVERY = 0.2
+local read_at, lists, version = 0, {}, ''
+
+local function read(now)
+    read_at, lists = now, {}
+    local sig = {tostring(setting('bar', 'step')), tostring(setting('text', true))}
+    for _, c in ipairs(heroes()) do
+        local list = {}
+        collect(c, list, now)
+        for _, b in ipairs(list) do
+            local still = b.total <= 0 or setting('frozen', false)
+            b.ends = not still and now + b.left or nil
+            sig[#sig + 1] = b.key .. (b.ends and math.floor(b.ends * 2 + 0.5) or math.ceil(b.left))
+        end
+        lists[#lists + 1] = {id = c.id, buffs = list}
+        sig[#sig + 1] = ';'
+    end
+    version = table.concat(sig, ' ')
+end
+
+local function draw_gear()
+    local now = gear.time()
+    if now - read_at >= READ_EVERY or now < read_at then read(now) end
+    local any, height = false, 44
+    for i, row in ipairs(lists) do
+        if #row.buffs > 0 then any, height = true, (i - 1) * 132 + math.ceil(#row.buffs / COLUMNS) * 44 end
+    end
+    if not any and not ui.edit_mode() then return end
+    local st = ui.state()
+    -- left of the column of the game's portraits; a bare panel, so the layout editor (ALT) moves it
+    local p = ui.panel('buffs', 'Buffs', math.floor((st.screen_right or 1024) - 104 - COLUMNS * 34), 16, COLUMNS * 34, height,
+        {bare = true, min_height = 44})
+    local bar, text = setting('bar', 'step'), setting('text', true)
+    ui.group('buffs', version .. ' ' .. p.x .. ' ' .. p.y, function()
+        for row, r in ipairs(lists) do
+            local cell = ui.grid(p.x, p.y + (row - 1) * 132, {width = 30, gap_x = 4, gap_y = 14, columns = COLUMNS})
+            for i, b in ipairs(r.buffs) do
+                local x, y = cell(i)
+                local timed_box = b.total > 0
+                ui.icon_slot(x, y, 30, {
+                    image = b.image, label = b.short, id = r.id .. b.key, duration = b.total,
+                    ends = timed_box and b.ends or nil, left = timed_box and not b.ends and b.left or nil,
+                    color = bar == 'off' and 0 or 0xB0000000, text = not text and false or 'below',
+                    tooltip = function()
+                        if not timed_box then return b.name .. '\nUntil removed' end
+                        local left = b.ends and math.max(0, b.ends - gear.time()) or b.left
+                        return ('%s\n%d s left of %d s'):format(b.name, math.ceil(left), math.floor(b.total + 0.5))
+                    end,
+                })
+            end
+        end
+    end)
+end
 
 gear.on('draw', function(state)
     if not state or state.mode ~= 'game' then return end
+    if ui.group and setting('renderer', 'gear') == 'gear' then return draw_gear() end
     local rows, sig = build()
     local any = false
     for _, r in ipairs(rows) do any = any or #r.buffs > 0 end

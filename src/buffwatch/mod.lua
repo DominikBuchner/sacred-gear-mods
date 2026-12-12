@@ -8,9 +8,11 @@ return {
     description = 'The buffs on your hero and companions as small boxes: icon, name, time left, a shade that runs down as the time runs out, '
         .. 'and a tooltip. Move it in the layout editor (ALT).',
     settings = {
+        {id = 'renderer', type = 'choice', label = 'Drawn with', default = 'gear',
+         choices = {{value = 'gear', label = "Gear's own drawing"}, {value = 'rmlui', label = 'RmlUi document'}}},
         {id = 'bar', type = 'choice', label = 'Time shade', default = 'step', section = 'Look',
             choices = {{value = 'step', label = 'In whole steps'}, {value = 'smooth', label = 'Smooth'}, {value = 'off', label = 'Off'}},
-            tooltip = 'Smooth redraws the boxes every frame; whole steps only when the shade moves a step'},
+            tooltip = 'For the RmlUi document: smooth redraws the boxes every frame, whole steps only when the shade moves a step'},
         {id = 'text', type = 'bool', label = 'Time left as text', default = true, section = 'Look'},
         {id = 'demo', type = 'number', label = 'Test buffs per hero', min = 0, max = 16, step = 1, default = 0, section = 'Test',
             tooltip = 'Made up buffs that start again when they run out, to see the boxes and measure their cost'},
