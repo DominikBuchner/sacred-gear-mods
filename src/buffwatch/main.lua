@@ -141,6 +141,8 @@ local function read()
             local still = b.total <= 0 or setting('frozen', false)
             b.ends = not still and now + b.left or nil
             sig[#sig + 1] = b.key .. (b.ends and math.floor(b.ends * 2 + 0.5) or math.ceil(b.left))
+            -- a minute or more is written by this mod (Gear's countdown writes plain seconds): the group follows the minute
+            if b.total > 0 and b.left >= 60 then sig[#sig + 1] = 'm' .. math.ceil(b.left / 60) end
         end
         sig[#sig + 1] = ';'
         return {id = c.id, buffs = list}
@@ -153,19 +155,23 @@ local function read()
     version = table.concat(sig, ' ')
 end
 
-local function box(r, b, x, y, size, under)
+local function box(r, b, x, y, size)
     local bar, text = setting('bar', 'step'), setting('text', true)
     local timed_box = b.total > 0
+    local minutes = timed_box and b.left >= 60
     ui.icon_slot(x, y, size, {
         image = b.image, label = b.short, id = r.id .. b.key, duration = b.total,
         ends = timed_box and b.ends or nil, timer = 'game', left = timed_box and not b.ends and b.left or nil,
-        color = bar == 'off' and 0 or 0xB0000000, text = text and (under and 'below' or 'center'),
+        color = bar == 'off' and 0 or 0xB0000000, text = text and not minutes and 'center',
         tooltip = function()
             if not timed_box then return b.name .. '\nUntil removed' end
             local left = b.ends and math.max(0, b.ends - clock()) or b.left
             return ('%s\n%d s left of %d s'):format(b.name, math.ceil(left), math.floor(b.total + 0.5))
         end,
     })
+    if text and minutes then
+        ui.text(math.ceil(b.left / 60) .. 'm', x, y, {size = 11, width = size, height = size, align = 'center', valign = 'middle'})
+    end
 end
 
 -- A row of the game's column: boxes running left from its portrait, COLUMNS to a line.
@@ -176,19 +182,19 @@ local function row_boxes(r, right, y)
         -- the first line is full from the portrait leftwards, so a short row stays next to it
         local line, col = math.floor(n / COLUMNS), n % COLUMNS
         local in_line = line == lines - 1 and #r.buffs - line * COLUMNS or COLUMNS
-        box(r, b, right - (in_line - col) * 34 + 4, y + line * 44, BOX, true)
+        box(r, b, right - (in_line - col) * 34 + 4, y + line * 34, BOX)
     end
 end
 
 -- A companion's strip, left of its portrait: two boxes a line, or three smaller ones when there are more than six.
 local function strip_boxes(r, at, s)
-    local columns, size, step_x, step_y, under = 2, 30, 34, 44, true
-    if #r.buffs > 6 then columns, size, step_x, step_y, under = 3, 21, 22, 24, false end
+    local columns, size, step_x, step_y = 2, 30, 34, 32
+    if #r.buffs > 8 then columns, size, step_x, step_y = 3, 21, 22, 24 end
     for i, b in ipairs(r.buffs) do
         if i > 15 then break end
         local n = i - 1
         local x = at.x - (STRIP - n % columns * step_x) * s
-        box(r, b, x, at.y + math.floor(n / columns) * step_y * s, size * s, under)
+        box(r, b, x, at.y + math.floor(n / columns) * step_y * s, size * s)
     end
 end
 
@@ -197,9 +203,9 @@ local function draw_gear()
     ask.list = nil
     gear.emit('companions.portraits', ask)
     if now - read_at >= READ_EVERY or now < read_at then read() end
-    local any, height = false, 44
+    local any, height = false, 34
     for i, row in ipairs(column) do
-        if #row.buffs > 0 then any, height = true, (i - 1) * ROW + math.ceil(#row.buffs / COLUMNS) * 44 end
+        if #row.buffs > 0 then any, height = true, (i - 1) * ROW + math.ceil(#row.buffs / COLUMNS) * 34 end
     end
     local companions = ask.list and next(beside) ~= nil and #ask.list > 0
     if not any and not companions and not ui.edit_mode() then return end
@@ -208,7 +214,7 @@ local function draw_gear()
     local x, y = (st.screen_right or 1024) - 96, 16
     if w and w.drawn then x, y = (w.x or 0) + (w.frame_x or 0), (w.y or 0) + (w.frame_y or 0) + 16 end
     local p = ui.panel('buffs', 'Buffs', math.floor(x - 8 - COLUMNS * 34), math.floor(y), COLUMNS * 34, height,
-        {bare = true, min_height = 44})
+        {bare = true, min_height = 34})
     ui.group('buffs', version .. ' ' .. p.x .. ' ' .. p.y .. ' ' .. tostring(ask.version), function()
         for i, r in ipairs(column) do row_boxes(r, p.x + COLUMNS * 34, p.y + (i - 1) * ROW) end
         for _, at in ipairs(ask.list or {}) do
