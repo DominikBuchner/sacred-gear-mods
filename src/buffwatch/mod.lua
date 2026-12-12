@@ -10,7 +10,7 @@ return {
     settings = {
         {id = 'show_hero', type = 'bool', label = 'Show Hero', default = true, section = 'Show'},
         {id = 'show_mercenaries', type = 'bool', label = 'Show Mercenaries', default = true, section = 'Show'},
-        {id = 'show_companions', type = 'bool', label = 'Show Companions', default = true, section = 'Show', with_mod = 'companions'},
+        {id = 'show_companions', type = 'bool', label = 'Show Companions', default = true, section = 'Show'},
         {id = 'renderer', type = 'choice', label = 'Drawn with', default = 'gear',
          choices = {{value = 'gear', label = "Gear's own drawing"}, {value = 'rmlui', label = 'RmlUi document'}}},
         {id = 'bar', type = 'choice', label = 'Time shade', default = 'step', section = 'Look',
