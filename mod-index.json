@@ -5,9 +5,9 @@
   "description": "Mods for Sacred Gold on the Sacred Gear mod kit of SacredBild: a better savegame screen, autosave, loot tools, a chat window, companions, custom classes, quests and clients of the SacredEngineRemake game server. Extract the zip into the game folder.",
   "homepage": "https://github.com/kirides/sacred-gear-mods",
   "download": {
-    "url": "https://github.com/kirides/sacred-gear-mods/releases/download/2026-12-11-0732-d885388/mods.zip",
-    "version": "2026-12-11-0732-d885388",
-    "sha256": "a3b09fc6a93fc9da61138fe1e9bc433afab2863943141b936cdff4546cb5eec4"
+    "url": "https://github.com/kirides/sacred-gear-mods/releases/download/2026-12-12-2245-5f3bc95/mods.zip",
+    "version": "2026-12-12-2245-5f3bc95",
+    "sha256": "7b02ad78921ed7ee5aba2de8f8c3db1679d51c30486d6b36ab540f7162bbb218"
   },
   "mods": [
     {
@@ -21,7 +21,7 @@
         "quests",
         "server"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/achievements.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/achievements.jpg",
       "changelog": "mods/achievements/changelog/history.md",
       "requires": [
         "sacred-gear>=0.4.1"
@@ -103,10 +103,10 @@
         "ui",
         "combat"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/art-bars.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/art-bars.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/art-bars.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/art-bars-cooldown.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/art-bars.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/art-bars-cooldown.jpg"
       ],
       "changelog": "mods/art-bars/changelog/history.md",
       "requires": [
@@ -197,7 +197,7 @@
         "multiplayer",
         "economy"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/auction-house.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/auction-house.jpg",
       "changelog": "mods/auction-house/changelog/history.md",
       "requires": [
         "sacred-gear>=0.14.0"
@@ -298,10 +298,10 @@
       "tags": [
         "saves"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/autosave.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/autosave.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/autosave.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/autosave-more.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/autosave.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/autosave-more.jpg"
       ],
       "changelog": "mods/autosave/changelog/history.md",
       "requires": [
@@ -376,7 +376,7 @@
       "version": "0.2.0",
       "author": "kirides",
       "description": "Edit the game's balance.bin from inside the game: difficulty multipliers and levels, creature health, skill curves, loot chances, item prices, movement speed and more, with the game's own value next to yours. Your changes live in this mod only, as an overlay the game reads instead of its file (switch the mod off or delete it and the game is as before); the game's own balance.bin is never touched. Changes apply the next time the game starts. Balance patches can be exported and imported as plain data files.",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/balance-editor.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/balance-editor.jpg",
       "changelog": "mods/balance-editor/changelog/history.md",
       "requires": [
         "sacred-gear>=0.14.0"
@@ -410,10 +410,10 @@
       "version": "0.5.2",
       "author": "Sacred Gear",
       "description": "Animals that travel with your hero: wolves, bears, boars, deer, horses, spiders, scorpions, crabs, lizards, birds ... every animal of the game. Allies fight for you, have the level of the hero you play (so their damage grows with you) and grow bigger every 18 levels up to level 216. Pets are drawn larger, follow you around, cannot be targeted or hurt and do nothing else. Each species has its own base size (big monsters like spiders are drawn smaller). Pick them in the Beastmaster window (Ctrl+B, or the controller's mod menu), where each animal also gets orders (aggressive, defensive, passive, wait here). Also in network games (LAN, open net): your animals are made on every computer, so every player needs the mod to see them as they are.",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/beastmaster.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/beastmaster.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/beastmaster.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/beastmaster-pets.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/beastmaster.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/beastmaster-pets.jpg"
       ],
       "changelog": "mods/beastmaster/changelog/history.md",
       "requires": [
@@ -492,7 +492,7 @@
         "saves",
         "ui"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/better-saveload.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/better-saveload.jpg",
       "changelog": "mods/better-saveload/changelog/history.md",
       "requires": [
         "sacred-gear>=0.14.0"
@@ -625,11 +625,11 @@
       "tags": [
         "quests"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/bounty.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/bounty.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/bounty.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/bounty-editor.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/quests.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/bounty.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/bounty-editor.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/quests.jpg"
       ],
       "changelog": "mods/bounty/changelog/history.md",
       "requires": [
@@ -718,6 +718,21 @@
       ]
     },
     {
+      "id": "buffwatch",
+      "path": "mods/buffwatch",
+      "name": "Buff watch",
+      "version": "0.1.0",
+      "author": "Sacred Gear",
+      "description": "The buffs on your hero and companions as small boxes: icon, name, time left, a shade that runs down as the time runs out, and a tooltip. Move it in the layout editor (ALT).",
+      "changelog": "mods/buffwatch/changelog/history.md",
+      "requires": [
+        "sacred-gear>=0.32.0"
+      ],
+      "recommended": [
+        "sacred-theme"
+      ]
+    },
+    {
       "id": "buildsharer",
       "path": "mods/buildsharer",
       "name": "Build sharer",
@@ -728,7 +743,7 @@
         "multiplayer",
         "server"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/buildsharer.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/buildsharer.jpg",
       "changelog": "mods/buildsharer/changelog/history.md",
       "requires": [
         "sacred-gear>=0.4.1"
@@ -819,17 +834,17 @@
       "id": "companions",
       "path": "mods/companions",
       "name": "Companions",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "author": "Sacred Gear",
       "description": "A party of heroes in single player: recruit companions of any class, each with their own inventory, equipment, attributes, skills, combat arts and experience. Click a portrait (or use the controller's mod menu) to play that hero; the others follow and fight on their own, with their combat arts and spells.",
       "tags": [
         "companions"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/companions.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/companions.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/companions.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/companions-party.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/companions-portraits.png"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/companions.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/companions-party.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/companions-portraits.png"
       ],
       "changelog": "mods/companions/changelog/history.md",
       "requires": [
@@ -839,6 +854,18 @@
         "sacred-theme"
       ],
       "versions": [
+        {
+          "version": "0.8.1",
+          "download": {
+            "url": "https://github.com/kirides/sacred-gear-mods/releases/download/2026-12-11-0732-d885388/mods.zip",
+            "version": "2026-12-11-0732-d885388",
+            "sha256": "a3b09fc6a93fc9da61138fe1e9bc433afab2863943141b936cdff4546cb5eec4"
+          },
+          "path": "mods/companions",
+          "requires": [
+            "sacred-gear>=0.4.1"
+          ]
+        },
         {
           "version": "0.8.0",
           "download": {
@@ -1014,14 +1041,6 @@
             "version": "2026-11-21-0817-ccdfd79",
             "sha256": "a6cbc14d2565b9bed9a0e3560ac2942e102496c8c945dcbf66cce96bb9fa36cb"
           }
-        },
-        {
-          "version": "0.1.1",
-          "download": {
-            "url": "https://github.com/kirides/sacred-gear-mods/releases/download/2026-11-20-0620-7b7f539/mods.zip",
-            "version": "2026-11-20-0620-7b7f539",
-            "sha256": "28747a2a9c95b7196c67d04ead6f93f3122f1b0daba9596c8519735bdf699f9c"
-          }
         }
       ]
     },
@@ -1035,15 +1054,15 @@
       "tags": [
         "classes"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/custom-classes.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/custom-classes.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/custom-classes.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/custom-classes-caster.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/custom-classes-chain.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/custom-classes-copy.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/custom-classes-master-exchange.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/custom-classes-master.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/custom-classes-spell.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/custom-classes.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/custom-classes-caster.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/custom-classes-chain.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/custom-classes-copy.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/custom-classes-master-exchange.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/custom-classes-master.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/custom-classes-spell.jpg"
       ],
       "changelog": "mods/custom-classes/changelog/history.md",
       "requires": [
@@ -1158,7 +1177,7 @@
         "ui",
         "tools"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/damagemeter.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/damagemeter.jpg",
       "changelog": "mods/damagemeter/changelog/history.md",
       "requires": [
         "sacred-gear>=0.4.1"
@@ -1239,10 +1258,10 @@
       "tags": [
         "loot"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/drop-tuning.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/drop-tuning.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/drop-tuning.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/drop-tuning-more.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/drop-tuning.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/drop-tuning-more.jpg"
       ],
       "changelog": "mods/drop-tuning/changelog/history.md",
       "requires": [
@@ -1278,10 +1297,10 @@
         "chat",
         "ui"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/enhanced-chat.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/enhanced-chat.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/enhanced-chat.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/enhanced-chat-codes.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/enhanced-chat.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/enhanced-chat-codes.jpg"
       ],
       "changelog": "mods/enhanced-chat/changelog/history.md",
       "requires": [
@@ -1364,7 +1383,7 @@
       "version": "0.1.1",
       "author": "kirides",
       "description": "Merchants that sell gear sometimes stock a few better pieces, picked for your hero's level: magic and rare items you would otherwise only find as drops. The extras come when the game fills a shop, and the shop keeps them until the game itself resets its stock, so reopening it shows the same wares.",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/improved-shops.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/improved-shops.jpg",
       "changelog": "mods/improved-shops/changelog/history.md",
       "requires": [
         "sacred-gear>=0.13.0"
@@ -1381,7 +1400,7 @@
         "ui",
         "loot"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/item-compare.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/item-compare.jpg",
       "changelog": "mods/item-compare/changelog/history.md",
       "requires": [
         "sacred-gear>=0.4.1"
@@ -1443,7 +1462,7 @@
         "ui",
         "tools"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/key-bindings.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/key-bindings.jpg",
       "changelog": "mods/key-bindings/changelog/history.md",
       "requires": [
         "sacred-gear>=0.15.4"
@@ -1469,7 +1488,7 @@
       "tags": [
         "ui"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/layout.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/layout.jpg",
       "changelog": "mods/layout/changelog/history.md",
       "requires": [
         "sacred-gear>=0.15.4"
@@ -1511,7 +1530,7 @@
       "tags": [
         "loot"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/lootfilter.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/lootfilter.jpg",
       "changelog": "mods/lootfilter/changelog/history.md",
       "requires": [
         "sacred-gear>=0.4.1"
@@ -1597,7 +1616,7 @@
         "loot",
         "tools"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/lootlog.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/lootlog.jpg",
       "changelog": "mods/lootlog/changelog/history.md",
       "requires": [
         "sacred-gear>=0.4.1"
@@ -1684,10 +1703,10 @@
       "id": "minimap",
       "path": "mods/minimap",
       "name": "Minimap",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "author": "Sacred Gear",
       "description": "The game's own world map as a small overlay that follows the hero: a clipped square or circle with a gold frame and compass, several zoom levels, the trader symbols of the map. Move it in the layout editor (ALT).",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/minimap.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/minimap.jpg",
       "changelog": "mods/minimap/changelog/history.md",
       "requires": [
         "sacred-gear>=0.15.4"
@@ -1696,6 +1715,18 @@
         "sacred-theme"
       ],
       "versions": [
+        {
+          "version": "0.2.2",
+          "download": {
+            "url": "https://github.com/kirides/sacred-gear-mods/releases/download/2026-12-11-0732-d885388/mods.zip",
+            "version": "2026-12-11-0732-d885388",
+            "sha256": "a3b09fc6a93fc9da61138fe1e9bc433afab2863943141b936cdff4546cb5eec4"
+          },
+          "path": "mods/minimap",
+          "requires": [
+            "sacred-gear>=0.15.4"
+          ]
+        },
         {
           "version": "0.2.1",
           "download": {
@@ -1745,12 +1776,12 @@
       "version": "0.1.3",
       "author": "Sacred Gear",
       "description": "Build character names with the game's colors and little pictures: type, pick colors and icons, or color a name with a gradient, and copy the raw text (\\cffRRGGBB colors, \\gffffffff00000XXX icons) that Sacred stores. Pasted raw names are read back. The same editor also runs as a web page (docs/name-editor).",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/name-editor.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/name-editor.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/name-editor.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/name-editor-gradient.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/name-editor-icons.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/name-editor-web.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/name-editor.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/name-editor-gradient.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/name-editor-icons.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/name-editor-web.jpg"
       ],
       "changelog": "mods/name-editor/changelog/history.md",
       "requires": [
@@ -1822,7 +1853,7 @@
       "version": "0.1.1",
       "author": "Sacred Gear",
       "description": "An example of gear.npc, Sacred Gear's custom NPCs: Nirael the Collector stands near your hero, uses a model of the game, has a name of her own, talks in dialog pages, opens a window of the mod from her buttons and walks between two places by the game's clock. Copy it as the start of an NPC mod of your own.",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/npc-example.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/npc-example.jpg",
       "changelog": "mods/npc-example/changelog/history.md",
       "requires": [
         "sacred-gear>=0.14.0"
@@ -1849,7 +1880,7 @@
         "quests",
         "server"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/questhelper.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/questhelper.jpg",
       "changelog": "mods/questhelper/changelog/history.md",
       "requires": [
         "sacred-gear>=0.4.1"
@@ -1931,10 +1962,10 @@
         "multiplayer",
         "tools"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/realms.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/realms.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/realms.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/realm-more.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/realms.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/realm-more.jpg"
       ],
       "changelog": "mods/realms/changelog/history.md",
       "requires": [
@@ -2012,7 +2043,7 @@
       "tags": [
         "tools"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/region-counter.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/region-counter.jpg",
       "changelog": "mods/region-counter/changelog/history.md",
       "requires": [
         "sacred-gear>=0.15.4"
@@ -2128,7 +2159,7 @@
         "multiplayer",
         "server"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/serverfeed.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/serverfeed.jpg",
       "changelog": "mods/serverfeed/changelog/history.md",
       "requires": [
         "sacred-gear>=0.15.4"
@@ -2155,7 +2186,7 @@
         "tools",
         "ui"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/sessiontracker.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/sessiontracker.jpg",
       "changelog": "mods/sessiontracker/changelog/history.md",
       "requires": [
         "sacred-gear>=0.4.1"
@@ -2237,10 +2268,10 @@
         "loot",
         "multiplayer"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/shared-stash.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/shared-stash.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/shared-stash.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/shared-stash-tooltip.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/shared-stash.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/shared-stash-tooltip.jpg"
       ],
       "changelog": "mods/shared-stash/changelog/history.md",
       "requires": [
@@ -2307,7 +2338,7 @@
       "version": "1.1.1",
       "author": "kirides",
       "description": "Multiplies the creatures the game spawns, from 1x (the game as it is) up to 100x. Every hostile creature around you, those the world creates and those already there, brings extra ones of its kind with it. Also in network games (LAN, open net), when every player has the mod: each computer multiplies the creatures it simulates. Safeguards keep the frame rate up.",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/spawn-rate.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/spawn-rate.jpg",
       "changelog": "mods/spawn-rate/changelog/history.md",
       "requires": [
         "sacred-gear>=0.9.0"
@@ -2382,7 +2413,7 @@
       "version": "0.2.0",
       "author": "kirides",
       "description": "Changes what spells do, by who casts them: the hero you play, companions, enemies, neutral creatures or traps. Shorten (or lengthen) root, stun and fear, weaken (or strengthen) the changes of attack, defence and speed, and the damage, and give your heroes a pause after a root or stun. Single player only.",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/spell-tuning.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/spell-tuning.jpg",
       "changelog": "mods/spell-tuning/changelog/history.md",
       "requires": [
         "sacred-gear>=0.26.0"
@@ -2417,10 +2448,10 @@
       "version": "0.1.3",
       "author": "Sacred Gear",
       "description": "Every UI image of the game in a grid with its number, in the mod's page of the Mods screen. The numbers are the N of the .sprite-N classes of the Sacred theme and of gear:image/N: a quick lookup for modders. Click a picture to copy its class.",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/sprite-browser.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/sprite-browser.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/sprite-browser.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/sprite-browser-preview.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/sprite-browser.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/sprite-browser-preview.jpg"
       ],
       "changelog": "mods/sprite-browser/changelog/history.md",
       "requires": [
@@ -2455,12 +2486,12 @@
       "version": "0.4.0",
       "author": "Sacred Gear",
       "description": "The Town Portal Scroll: reading it saves where you stand and opens the list of the game's teleport portals (the ones you have found), made again as a window you can use with the mouse, the keys or the controller. You arrive at the portal you pick, a portal of the mod opens there for you, and stepping through it takes you back to the spot you left and closes it. The scroll is sold by merchants. You can add points of your own (the window, or a custom_teleports.lua). The portal and the spot are kept with the savegame. Works in network games too (LAN, open net): the portal is yours, the other players see its creature.",
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/town-portal.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/town-portal.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/town-portal.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/town-portal-arrived.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/town-portal-dialog.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/town-portal-item.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/town-portal.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/town-portal-arrived.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/town-portal-dialog.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/town-portal-item.jpg"
       ],
       "changelog": "mods/town-portal/changelog/history.md",
       "requires": [
@@ -2504,7 +2535,7 @@
       "tags": [
         "twitch"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/twi_sacred.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/twi_sacred.jpg",
       "changelog": "mods/twi_sacred/changelog/history.md",
       "requires": [
         "twitch_integration",
@@ -2529,7 +2560,7 @@
       "tags": [
         "twitch"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/twitch_integration.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/twitch_integration.jpg",
       "changelog": "mods/twitch_integration/changelog/history.md",
       "requires": [
         "sacred-gear>=0.15.4"
@@ -2556,10 +2587,10 @@
         "multiplayer",
         "server"
       ],
-      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/world-events.jpg",
+      "thumbnail": "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/world-events.jpg",
       "images": [
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/world-events.jpg",
-        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/d8853888745a925220efa806f608b9bf74ee0e33/docs/images/world-events-boss.jpg"
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/world-events.jpg",
+        "https://raw.githubusercontent.com/kirides/sacred-gear-mods/5f3bc9597b203512e85cfd66a3720af51de0111c/docs/images/world-events-boss.jpg"
       ],
       "changelog": "mods/world-events/changelog/history.md",
       "requires": [
