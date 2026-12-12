@@ -1,10 +1,10 @@
 -- Companions: the portraits and the party window (what main.lua shows; main.lua keeps the party itself).
 --
--- Portraits: the companions under the game's own portraits, a click plays that hero. The party window (Home): who is in
+-- Portraits: the companions under the game's own portraits, a click plays that hero (portraits.lua). The party window (Home): who is in
 -- the party (play, name, behaviour, dismiss), recruiting and bringing heroes, the game's mercenaries, and the tactics
 -- of one hero.
 --
--- Both are ui/party.rml (the game theme): one model of ready-made values, rebuilt every frame (only what changed is written), and
+-- The window is ui/party.rml (the game theme): one model of ready-made values, rebuilt every frame (only what changed is written), and
 -- delegated click listeners. Nothing here changes the party by itself: every action goes back through the functions main.lua
 -- passes to window.new (env): play, recruit, dismiss, keep, bring, record, store, prefs and the heroes' files.
 --   env.play(c)             play that hero             env.recruit(class)   a new companion of that class
@@ -23,6 +23,7 @@
 -- Returns {draw = fn, open = fn, toggle = fn, rect = fn}.
 
 local ai = require('ai')
+local portraits = require('portraits')
 
 local M = {}
 
@@ -68,6 +69,7 @@ function M.new(env)
     local shown = false
     local doc
     local last = {}
+    local faces = portraits.new({play = play, name_of = name_of, setting = setting, key_hint = key_hint, CLASS_LABEL = CLASS_LABEL})
     -- The model is rebuilt 10 times a second (the pace of the game's own world: life, experience, mercenaries) and in the frame after
     -- a click or a key; every other frame only draws the document as it is.
     local REBUILD = 0.1
@@ -76,111 +78,15 @@ function M.new(env)
     local open_filter = ''
     local pop_rect            -- the open list's box last frame (its height decides whether it opens above its button)
 
-    -- Experience toward the next level: the game's levels (gear's experience_range), cached per hero and level.
-    local xp_cache = {}
-    local function xp_fraction(c)
-        if not c.experience_range then return 0 end
-        local lvl = c:level() or 0
-        local e = xp_cache[c.id]
-        if not e or e.level ~= lvl then
-            local _, from, to = c:experience_range()
-            e = {level = lvl, from = from, to = to}
-            xp_cache[c.id] = e
-        end
-        local now = c:experience() or 0
-        if not e.from or not e.to or e.to <= e.from then return 0 end
-        return math.min(1, math.max(0, (now - e.from) / (e.to - e.from)))
-    end
-
-    -- The portrait ring: grey where health is lost, red for what is left, filled from the bottom as the game's ring does.
-    local RING_TOP, RING_BOTTOM, RH = 0.09, 0.95, 108
-    local PW, ROW = 96, 132
-
     local function image_url(id) return id and ('gear:image/' .. id) or '' end
 
     local function px(n) return ('%ddp'):format(math.floor(n + 0.5)) end
-
-    -- Where the column goes: under the game's own portraits (its UI_WND_MERC at the screen's right edge).
-    local placed_at
-    local function column_place()
-        local w = ui.window('UI_WND_MERC')
-        local x, y
-        if w and w.drawn then
-            -- the window's own place, not what it drew last frame (its portraits shake when the hero takes heavy damage, and
-            -- the column slid sideways with them); its rows: the hero you play and each mercenary
-            x = (w.x or 0) + (w.frame_x or 0)
-            y = (w.y or 0) + (w.frame_y or 0) + 16 + (1 + #ai.mercenaries()) * ROW
-        elseif w then
-            local st = ui.state()
-            x, y = (st.screen_right or 1024) - PW, 16
-        else
-            return nil
-        end
-        return math.floor(x + 0.5), math.floor(y + 0.5) - 2
-    end
 
     local function same(a, b)
         if type(a) ~= 'table' or type(b) ~= 'table' then return a == b end
         if #a ~= #b then return false end
         for k, v in pairs(a) do if not same(v, b[k]) then return false end end
         return true
-    end
-
-    local function portraits_model(m)
-        -- Hidden while the party window is open: it lists every hero, and with many companions the portrait columns reach under
-        -- the window, whose frame is drawn behind the document (the portraits would show through it).
-        if shown or not setting('portraits', true) or not party.available() then return end
-        local list = party.companions()
-        if #list == 0 then return end
-        m.portraits_on = true
-        local x, y = column_place()
-        m.px, m.py = px(x or cfg.portraits_x or 932), px(y or cfg.portraits_y or 260)
-        -- The size (setting) scales the whole grid. Under the game's column: as many rows as fit down the screen's right edge
-        -- (the taskbar is in the middle), then a further column to the left. Placed by hand: a grid of the columns setting,
-        -- left to right, then top to bottom (1 column: one under the other).
-        local scale = math.max(0.3, math.min(1, setting('portrait_size', 100) / 100))
-        local follow = setting('portraits_follow', true) and x ~= nil
-        local CW = PW + 6
-        local rows, cols
-        if follow then
-            local st = ui.state()
-            rows = math.max(1, math.floor(((st.screen_bottom or 768) - 24 - y) / (ROW * scale)))
-            cols = math.ceil(#list / rows)
-        else
-            cols = math.max(1, math.min(#list, setting('portrait_columns', 1)))
-            -- no wider than the screen (the layout then keeps the whole grid on it, as the game keeps its windows): wraps earlier
-            local st = ui.state()
-            local fit = math.floor(((st.screen_right or 1024) - (st.screen_left or 0)) / (CW * scale))
-            cols = math.max(1, math.min(cols, fit))
-            rows = math.ceil(#list / cols)
-        end
-        m.pfollow = follow
-        m.pscale = ('scale(%.3f)'):format(scale)
-        m.pwidth = follow and px(PW - 4) or px(cols * CW * scale)
-        m.pinner = follow and px(PW - 4) or px(cols * CW)
-        m.pheight = px(math.min(#list, rows) * ROW * scale)
-        local function place_of(i)
-            if follow then return -math.floor((i - 1) / rows) * CW, ((i - 1) % rows) * ROW end
-            return ((i - 1) % cols) * CW, math.floor((i - 1) / cols) * ROW
-        end
-        for i, c in ipairs(list) do
-            local dead = c:is_dead()
-            local hp, max = c:hp() or 0, c:max_hp() or 1
-            local frac = dead and 0 or math.min(1, math.max(0, hp / math.max(1, max)))
-            local top = frac >= 1 and 0 or RING_TOP + (1 - frac) * (RING_BOTTOM - RING_TOP)
-            local id = 'pt' .. c.id
-            by_id[id] = c
-            m.portraits[#m.portraits + 1] = {
-                id = id, dead = dead, image = image_url(c:portrait()), level = tostring(c:level() or ''),
-                left = px((place_of(i))), top = px(select(2, place_of(i))),
-                xp = px(71 * xp_fraction(c)), red_top = px(top * RH), red_h = frac > 0 and px(RH - top * RH) or '0dp',
-                tip = name_of(c) .. ' (' .. (CLASS_LABEL[c:class() or ''] or '?') .. ', level ' .. tostring(c:level())
-                    .. ')\n' .. (dead and 'Fallen' or ('Click to play' .. key_hint('next'))),
-            }
-        end
-        if follow and (not placed_at or placed_at[1] ~= x or placed_at[2] ~= y) then
-            if ui.set_panel_rect('companions:portraits', x, y) then placed_at = {x, y} end
-        end
     end
 
     -- The abilities of a hero for the tactics list: the ones the AI uses, in their priority (the top one first), then the others.
@@ -358,14 +264,13 @@ function M.new(env)
     end
 
     local function snapshot()
-        local m = {portraits_on = false, px = '932dp', py = '260dp', pheight = '132dp', pwidth = '92dp', pinner = '92dp', pscale = 'scale(1)', pfollow = true, portraits = {}, open = false, title = '', msg = '', heroes = {},
+        local m = {open = false, title = '', msg = '', heroes = {},
             class_name = '', full = false, companions_text = '', no_files = true, file_label = '', can_bring = false, bring_tip = '', maybe = false,
             picked = '', keep_label = '', can_bring_all = false, merc_label = '', merc_count = '', purses_on = false, amount_label = '', purses = {},
             dd = open_filter, dd_classes = {}, dd_files = {}, dd_mercs = {}, dd_amounts = {}, dd_styles = {},
             pop = {open = false, left = '0dp', top = '0dp', width = '150dp', options = {{id = '', label = '', on = false}}},
             tac_on = false, tac = {size_text = '100%', size_prev_off = false, size_next_off = false, title = '', look = '', look_set = false, skin = '', skin_set = false, skin_on = false, style = '', style_tip = '', none = false, abilities = {}, flee_text = '', flee_prev_off = true, flee_next_off = false, repos = false}}
         by_id = {}
-        portraits_model(m)
         window_model(m)
         for i, style in ipairs(STYLES) do
             local r
@@ -410,7 +315,6 @@ function M.new(env)
             doc:on(sel, 'click', function(e) built = 0; return guarded(e) end)
         end
         local function target(e) return by_id[tostring(e.current)] end
-        on('.pt', function(e) local c = target(e); if c and not c:is_dead() then play(c) end end)
         on('[id^=play]', function(e) local c = target(e); if c and c ~= leader_of() and not c:is_dead() then play(c) end end)
         on('[id^=name]', function(e)
             local c = target(e)
@@ -584,11 +488,16 @@ function M.new(env)
         end)
     end
 
+    local was_shown = false
     local function draw()
+        faces.draw(shown)
+        -- the document is the party window alone: nothing to do while it is closed (one more frame after closing it)
+        if not shown and not was_shown then return end
+        was_shown = shown
         if not doc then load_doc() end
         if not doc then return end
         local now, m = gear.time(), nil
-        if now - built >= REBUILD or ui.edit_mode() then
+        if now - built >= REBUILD or ui.edit_mode() or not shown then
             built, m = now, snapshot()
             for k, v in pairs(m) do
                 if not same(v, last[k]) then doc.model[k] = v; last[k] = v end
@@ -608,7 +517,10 @@ function M.new(env)
 
     return {draw = draw,
         open = function(on) shown, built = on ~= false, 0 end, toggle = function() shown, built = not shown, 0 end,
-        rect = function(sel) local e = doc and doc:query(sel); return e and e:rect() or nil end}
+        rect = function(sel)
+            if sel == '.pt' then return faces.rect() end
+            local e = doc and doc:query(sel); return e and e:rect() or nil
+        end}
 end
 
 return M
