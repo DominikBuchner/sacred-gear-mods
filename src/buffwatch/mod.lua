@@ -2,7 +2,7 @@
 return {
     id = 'buffwatch',
     name = 'Buff watch',
-    version = '0.1.0',
+    version = '0.2.0',
     author = 'Sacred Gear',
     recommended = {'sacred-theme'},
     description = 'The buffs on your hero, mercenaries and companions as small boxes beside their portraits: icon, name, time left, a shade that runs down as the time runs out, '

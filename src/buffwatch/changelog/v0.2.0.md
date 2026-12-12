@@ -1,4 +1,4 @@
-## v0.1.1 (2026-12-12)
+## v0.2.0 (2026-12-13)
 
 - Fixed: with Companions, each hero's buffs stand beside that hero's portrait instead of in one line down the screen.
 - Fixed: the boxes follow the portraits at every portrait size and layout (under them when they stand side by side).
