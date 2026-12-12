@@ -1,3 +1,7 @@
+## v0.2.3 (2026-12-12)
+
+- Improved: the minimap costs less frame time.
+
 ## v0.2.2 (2026-11-25)
 
 - Improved: the minimap costs much less time per frame while the hero stands still: it keeps its map tiles as they are until the hero moves, the zoom changes or a setting changes (about 0.15 ms less per frame and far less memory churn).

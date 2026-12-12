@@ -702,7 +702,8 @@ local function revive_fallen(heroes, leader, hardcore)
     end
 end
 
-gear.on('frame', guard('frame', function(dt)
+-- The party's thinking runs on the simulation tick (10 a second, the pace of the game's own creature updates), not every frame.
+gear.on('simulation.tick', guard('think', function(dt)
     clock = clock + (dt or 0)
     if not party.available() then return end
     local heroes = party.heroes()

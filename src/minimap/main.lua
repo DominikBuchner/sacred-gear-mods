@@ -182,11 +182,13 @@ end
 local still = {}     -- the inputs of the last model and the model (see snapshot)
 local function snapshot()
     -- Every key the document binds must exist from the first model on (a key added later is not seen by its bindings).
-    local m = {vis = false, round = true, w = 200, h = 200, wx = 0, wy = 0, shade = '#00000000', compass = true,
-        level_text = '', hero = 6, strips = {}, markers = {}, strips_sig = '', markers_sig = ''}
-    if not setting('show', true) then return m end
+    local function blank()
+        return {vis = false, round = true, w = 200, h = 200, wx = 0, wy = 0, shade = '#00000000', compass = true,
+            level_text = '', hero = 6, strips = {}, markers = {}, strips_sig = '', markers_sig = ''}
+    end
+    if not setting('show', true) then return blank() end
     local px, py, htx, hty = hero_map_position()
-    if not px then return m end
+    if not px then return blank() end
     local game = setting('map', 'render') == 'game'
     if game then px, py = P.to_iso(htx, hty) end
     local round = setting('shape', 'round') == 'round'
@@ -211,6 +213,7 @@ local function snapshot()
     if frame % 15 == 0 or not scale then release_tiles(not scale) end   -- no scale: the pictures are the game's own textures, nothing of ours to release
     local alpha = math.floor(255 * (1 - opacity / 100) + 0.5)
 
+    local m = blank()
     m.vis, m.round, m.w, m.h, m.wx, m.wy = true, round, w, h, wx, wy
     m.shade = ('#000000%02x'):format(alpha)
     m.compass = (not game) and setting('compass', true) and true or false   -- the Game map is isometric: no north up
@@ -261,8 +264,12 @@ end
 -- place saved) it also sits left of the game's own minimap column (x 932 on) and below the party portraits.
 local KEY = 'minimap:minimap'
 local placed = false
+local checked = -1
 local function keep_on_screen(w, h)
     if not (ui.panels and ui.set_panel_rect) then return end
+    local now = gear.time()
+    if placed and now - checked < 0.1 and now >= checked then return end
+    checked = now
     local st = ui.state and ui.state()
     if not st then return end
     local info

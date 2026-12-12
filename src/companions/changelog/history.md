@@ -1,6 +1,6 @@
 ## v0.8.2 (2026-12-12)
 
-- Improved: the companion portraits (health ring, experience, level) are drawn directly, which costs slightly less frame time.
+- Improved: the party thinks ten times a second instead of every frame, and the portraits are drawn directly: much less frame time.
 - New: resting the mouse on a portrait shows the hero's name, class and level.
 
 ## v0.8.1 (2026-12-11)

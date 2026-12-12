@@ -47,6 +47,8 @@ function M.new(env)
         return math.min(1, math.max(0, (now - e.from) / (e.to - e.from)))
     end
 
+    local mercs = 0     -- the game's mercenaries in its own column (read with the heroes)
+
     -- Where the column goes: under the game's own portraits (its UI_WND_MERC at the screen's right edge).
     local function column_place()
         local w = ui.window('UI_WND_MERC')
@@ -55,7 +57,7 @@ function M.new(env)
             -- the window's own place, not what it drew last frame (its portraits shake when the hero takes heavy damage, and
             -- the column slid sideways with them); its rows: the hero you play and each mercenary
             x = (w.x or 0) + (w.frame_x or 0)
-            y = (w.y or 0) + (w.frame_y or 0) + 16 + (1 + #ai.mercenaries()) * ROW
+            y = (w.y or 0) + (w.frame_y or 0) + 16 + (1 + mercs) * ROW
         elseif w then
             local st = ui.state()
             x, y = (st.screen_right or 1024) - PW, 16
@@ -65,10 +67,15 @@ function M.new(env)
         return math.floor(x + 0.5), math.floor(y + 0.5) - 2
     end
 
-    local heroes, read_at, placed_at, rects = {}, -1, nil, {}
+    local heroes, read_at, placed_at, rect = {}, -1, nil, nil
+    -- Nothing is allocated per frame: the option tables and the boxes are kept, the group's version string is made anew only
+    -- when something it names changed.
+    local panel_opts = {bare = true, min_width = 1, min_height = 1}
+    local version, layout, changed = '', {}, true
 
     local function read()
-        heroes = {}
+        heroes, changed = {}, true
+        mercs = #ai.mercenaries()
         for i, c in ipairs(party.companions()) do
             local dead = c:is_dead()
             local hp, max = c:hp() or 0, c:max_hp() or 1
@@ -80,6 +87,8 @@ function M.new(env)
                 tip = env.name_of(c) .. ' (' .. (env.CLASS_LABEL[c:class() or ''] or '?') .. ', level ' .. tostring(c:level())
                     .. ')\n' .. (dead and 'Fallen' or ('Click to play' .. env.key_hint('next'))),
             }
+            local h = heroes[i]
+            h.id, h.region, h.x, h.y, h.hover = 'pt' .. c.id, {tooltip = h.tip}, 0, 0, false
         end
     end
 
@@ -104,9 +113,14 @@ function M.new(env)
 
     local P = {}
 
+    -- What the group draws, read from the state of the last P.draw.
+    local function all()
+        for _, h in ipairs(heroes) do cell(h, h.x, h.y, layout[3], h.hover) end
+    end
+
     -- hidden: the party window is open. It lists every hero, and with many companions the portrait columns reach under it.
     function P.draw(hidden)
-        rects = {}
+        rect = nil
         if hidden or not setting('portraits', true) or not party.available() then return end
         local now = gear.time()
         if now - read_at >= READ_EVERY or now < read_at then read_at = now; read() end
@@ -133,9 +147,12 @@ function M.new(env)
         end
         local w = follow and PW - 4 or cols * CW * s
         local p = ui.panel('portraits', 'Companions', x or cfg.portraits_x or 932, y or cfg.portraits_y or 260, w,
-            math.min(#heroes, rows) * ROW * s, {bare = true, min_width = 1, min_height = 1})
+            math.min(#heroes, rows) * ROW * s, panel_opts)
         if not p.open then return end
-        local places, version = {}, {p.x, p.y, s, follow and 1 or 0, rows, cols}
+        local l = layout
+        if l[1] ~= p.x or l[2] ~= p.y or l[3] ~= s or l[4] ~= follow or l[5] ~= rows or l[6] ~= cols then
+            l[1], l[2], l[3], l[4], l[5], l[6], changed = p.x, p.y, s, follow, rows, cols, true
+        end
         for i, h in ipairs(heroes) do
             local gx, gy
             if follow then
@@ -147,21 +164,26 @@ function M.new(env)
                 gx = p.x + gx * s
             end
             gy = p.y + gy * s
-            places[i] = {x = gx, y = gy}
-            local r = ui.region('pt' .. h.c.id, gx, gy, PW * s, ROW * s, {tooltip = h.tip})
-            if not r.hidden then rects[#rects + 1] = {x = gx, y = gy, w = PW * s, h = ROW * s} end
+            h.x, h.y = gx, gy
+            local r = ui.region(h.id, gx, gy, PW * s, ROW * s, h.region)
+            if i == 1 and not r.hidden then rect = {x = gx, y = gy, w = PW * s, h = ROW * s} end
             if r.clicked and not h.dead then env.play(h.c); read_at = -1 end
-            places[i].hover = r.hover
-            version[#version + 1] = table.concat({h.c.id, h.image or 0, h.level, h.dead and 1 or 0, h.xp, h.red, r.hover and 1 or 0}, ',')
+            if r.hover ~= h.hover then h.hover, changed = r.hover, true end
         end
-        local function all()
-            for i, h in ipairs(heroes) do cell(h, places[i].x, places[i].y, s, places[i].hover) end
+        if not ui.group then return all() end
+        if changed then
+            changed = false
+            local parts = {p.x, p.y, s, follow and 1 or 0, rows, cols}
+            for _, h in ipairs(heroes) do
+                parts[#parts + 1] = table.concat({h.c.id, h.image or 0, h.level, h.dead and 1 or 0, h.xp, h.red, h.hover and 1 or 0}, ',')
+            end
+            version = table.concat(parts, ';')
         end
-        if ui.group then ui.group('portraits', table.concat(version, ';'), all) else all() end
+        ui.group('portraits', version, all)
     end
 
     -- The first portrait's box on screen, nil while none is drawn (the self test clicks it).
-    function P.rect() return rects[1] end
+    function P.rect() return rect end
 
     return P
 end
