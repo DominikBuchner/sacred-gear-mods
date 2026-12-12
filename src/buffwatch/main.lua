@@ -6,6 +6,9 @@ local ui, party = gear.ui, gear.party
 local BOX = 30          -- the height of a box's picture, dp: the steps of the 'step' shade
 local COLUMNS = 6       -- boxes per line of a hero's row
 
+-- buffs run on the game's time, which stops with the game (older Gear: real time)
+local function clock() return gear.clock and gear.clock.game() or gear.time() end
+
 local function setting(id, default)
     local v = gear.settings.get(id)
     if v == nil then return default end
@@ -18,7 +21,7 @@ gear.on('effect.start', function(e)
     if not e.seconds or e.seconds <= 0 then return end
     local by = timed[e.creature]
     if not by then by = {}; timed[e.creature] = by end
-    by[e.source] = {ends = gear.time() + e.seconds, total = e.seconds}
+    by[e.source] = {ends = clock() + e.seconds, total = e.seconds}
 end)
 gear.on('savegame.loaded', function() timed = {} end)
 
@@ -82,7 +85,7 @@ end
 
 -- the rows of the document, and a text that changes exactly when they do
 local function build()
-    local now = gear.time()
+    local now = clock()
     local bar, text = setting('bar', 'step'), setting('text', true)
     local rows, sig = {}, {}
     for _, c in ipairs(heroes()) do
@@ -115,8 +118,9 @@ local doc, last_sig
 local READ_EVERY = 0.2
 local read_at, lists, version = 0, {}, ''
 
-local function read(now)
-    read_at, lists = now, {}
+local function read()
+    local now = clock()
+    read_at, lists = gear.time(), {}
     local sig = {tostring(setting('bar', 'step')), tostring(setting('text', true))}
     for _, c in ipairs(heroes()) do
         local list = {}
@@ -134,7 +138,7 @@ end
 
 local function draw_gear()
     local now = gear.time()
-    if now - read_at >= READ_EVERY or now < read_at then read(now) end
+    if now - read_at >= READ_EVERY or now < read_at then read() end
     local any, height = false, 44
     for i, row in ipairs(lists) do
         if #row.buffs > 0 then any, height = true, (i - 1) * 132 + math.ceil(#row.buffs / COLUMNS) * 44 end
@@ -153,11 +157,11 @@ local function draw_gear()
                 local timed_box = b.total > 0
                 ui.icon_slot(x, y, 30, {
                     image = b.image, label = b.short, id = r.id .. b.key, duration = b.total,
-                    ends = timed_box and b.ends or nil, left = timed_box and not b.ends and b.left or nil,
+                    ends = timed_box and b.ends or nil, timer = 'game', left = timed_box and not b.ends and b.left or nil,
                     color = bar == 'off' and 0 or 0xB0000000, text = not text and false or 'below',
                     tooltip = function()
                         if not timed_box then return b.name .. '\nUntil removed' end
-                        local left = b.ends and math.max(0, b.ends - gear.time()) or b.left
+                        local left = b.ends and math.max(0, b.ends - clock()) or b.left
                         return ('%s\n%d s left of %d s'):format(b.name, math.ceil(left), math.floor(b.total + 0.5))
                     end,
                 })
