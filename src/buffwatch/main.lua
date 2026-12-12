@@ -1,10 +1,13 @@
--- Buff watch: a row of boxes per hero (yours first, then the companions) with every buff on them.
+-- Buff watch: boxes with every buff, beside the portrait of whoever has them: your hero and the game's mercenaries at the
+-- game's column, companions at the portraits the Companions mod draws (without a portrait there is nothing to stand by).
 -- Three sources: the Gear buffs (gear.buffs, they know their time left), the game's own timed effects (their length comes with the
 -- effect.start event; the engine has no "time left", so it is counted from there) and, for measuring, made up test buffs.
 local ui, party = gear.ui, gear.party
 
 local BOX = 30          -- the height of a box's picture, dp: the steps of the 'step' shade
 local COLUMNS = 6       -- boxes per line of a hero's row
+local ROW = 132         -- from one portrait to the next, in the game's column and in the companions'
+local STRIP = 68        -- the room asked for left of a companion's portrait: two boxes side by side
 
 -- buffs run on the game's time, which stops with the game (older Gear: real time)
 local function clock() return gear.clock and gear.clock.game() or gear.time() end
@@ -77,10 +80,16 @@ local function collect(c, out, now)
     table.sort(out, function(a, b) return a.key < b.key end)
 end
 
-local function heroes()
-    if party.available() then return party.heroes() end
+-- Who stands in the game's own column, from the top: the hero you play, then each mercenary with a portrait.
+local function game_column()
     local h = gear.world.hero()
-    return h and {h} or {}
+    local out = {}
+    if not h then return out end
+    out[1] = h
+    for _, m in ipairs(party.available() and party.mercenaries and party.mercenaries() or {}) do
+        if m:portrait() then out[#out + 1] = m end
+    end
+    return out
 end
 
 -- the rows of the document, and a text that changes exactly when they do
@@ -88,7 +97,7 @@ local function build()
     local now = clock()
     local bar, text = setting('bar', 'step'), setting('text', true)
     local rows, sig = {}, {}
-    for _, c in ipairs(heroes()) do
+    for _, c in ipairs(game_column()) do
         local list = {}
         collect(c, list, now)
         local row = {buffs = {}}
@@ -116,13 +125,16 @@ local doc, last_sig
 -- The same boxes drawn by Gear itself (gear.ui): the buffs are read a few times a second, the boxes are kept as a group until
 -- something changes, and Gear moves the shades and numbers every frame by itself.
 local READ_EVERY = 0.2
-local read_at, lists, version = 0, {}, ''
+local read_at, version = 0, ''
+local column, beside = {}, {}       -- the buffs of the game's column (in its order) and of each companion (by creature id)
+local ask = {room = STRIP}          -- the question to Companions, answered into the same table
 
 local function read()
     local now = clock()
-    read_at, lists = gear.time(), {}
+    read_at = gear.time()
+    column, beside = {}, {}
     local sig = {tostring(setting('bar', 'step')), tostring(setting('text', true))}
-    for _, c in ipairs(heroes()) do
+    local function take(c)
         local list = {}
         collect(c, list, now)
         for _, b in ipairs(list) do
@@ -130,42 +142,78 @@ local function read()
             b.ends = not still and now + b.left or nil
             sig[#sig + 1] = b.key .. (b.ends and math.floor(b.ends * 2 + 0.5) or math.ceil(b.left))
         end
-        lists[#lists + 1] = {id = c.id, buffs = list}
         sig[#sig + 1] = ';'
+        return {id = c.id, buffs = list}
+    end
+    for i, c in ipairs(game_column()) do column[i] = take(c) end
+    for _, at in ipairs(ask.list or {}) do
+        local c = gear.world.object(at.id)
+        if c then beside[at.id] = take(c) end
     end
     version = table.concat(sig, ' ')
 end
 
+local function box(r, b, x, y, size, under)
+    local bar, text = setting('bar', 'step'), setting('text', true)
+    local timed_box = b.total > 0
+    ui.icon_slot(x, y, size, {
+        image = b.image, label = b.short, id = r.id .. b.key, duration = b.total,
+        ends = timed_box and b.ends or nil, timer = 'game', left = timed_box and not b.ends and b.left or nil,
+        color = bar == 'off' and 0 or 0xB0000000, text = text and (under and 'below' or 'center'),
+        tooltip = function()
+            if not timed_box then return b.name .. '\nUntil removed' end
+            local left = b.ends and math.max(0, b.ends - clock()) or b.left
+            return ('%s\n%d s left of %d s'):format(b.name, math.ceil(left), math.floor(b.total + 0.5))
+        end,
+    })
+end
+
+-- A row of the game's column: boxes running left from its portrait, COLUMNS to a line.
+local function row_boxes(r, right, y)
+    local lines = math.ceil(#r.buffs / COLUMNS)
+    for i, b in ipairs(r.buffs) do
+        local n = i - 1
+        -- the first line is full from the portrait leftwards, so a short row stays next to it
+        local line, col = math.floor(n / COLUMNS), n % COLUMNS
+        local in_line = line == lines - 1 and #r.buffs - line * COLUMNS or COLUMNS
+        box(r, b, right - (in_line - col) * 34 + 4, y + line * 44, BOX, true)
+    end
+end
+
+-- A companion's strip, left of its portrait: two boxes a line, or three smaller ones when there are more than six.
+local function strip_boxes(r, at, s)
+    local columns, size, step_x, step_y, under = 2, 30, 34, 44, true
+    if #r.buffs > 6 then columns, size, step_x, step_y, under = 3, 21, 22, 24, false end
+    for i, b in ipairs(r.buffs) do
+        if i > 15 then break end
+        local n = i - 1
+        local x = at.x - (STRIP - n % columns * step_x) * s
+        box(r, b, x, at.y + math.floor(n / columns) * step_y * s, size * s, under)
+    end
+end
+
 local function draw_gear()
     local now = gear.time()
+    ask.list = nil
+    gear.emit('companions.portraits', ask)
     if now - read_at >= READ_EVERY or now < read_at then read() end
     local any, height = false, 44
-    for i, row in ipairs(lists) do
-        if #row.buffs > 0 then any, height = true, (i - 1) * 132 + math.ceil(#row.buffs / COLUMNS) * 44 end
+    for i, row in ipairs(column) do
+        if #row.buffs > 0 then any, height = true, (i - 1) * ROW + math.ceil(#row.buffs / COLUMNS) * 44 end
     end
-    if not any and not ui.edit_mode() then return end
-    local st = ui.state()
-    -- left of the column of the game's portraits; a bare panel, so the layout editor (ALT) moves it
-    local p = ui.panel('buffs', 'Buffs', math.floor((st.screen_right or 1024) - 104 - COLUMNS * 34), 16, COLUMNS * 34, height,
+    local companions = ask.list and next(beside) ~= nil and #ask.list > 0
+    if not any and not companions and not ui.edit_mode() then return end
+    -- beside the game's own portraits; a bare panel, so the layout editor (ALT) moves the game column's boxes
+    local st, w = ui.state(), ui.window('UI_WND_MERC')
+    local x, y = (st.screen_right or 1024) - 96, 16
+    if w and w.drawn then x, y = (w.x or 0) + (w.frame_x or 0), (w.y or 0) + (w.frame_y or 0) + 16 end
+    local p = ui.panel('buffs', 'Buffs', math.floor(x - 8 - COLUMNS * 34), math.floor(y), COLUMNS * 34, height,
         {bare = true, min_height = 44})
-    local bar, text = setting('bar', 'step'), setting('text', true)
-    ui.group('buffs', version .. ' ' .. p.x .. ' ' .. p.y, function()
-        for row, r in ipairs(lists) do
-            local cell = ui.grid(p.x, p.y + (row - 1) * 132, {width = 30, gap_x = 4, gap_y = 14, columns = COLUMNS})
-            for i, b in ipairs(r.buffs) do
-                local x, y = cell(i)
-                local timed_box = b.total > 0
-                ui.icon_slot(x, y, 30, {
-                    image = b.image, label = b.short, id = r.id .. b.key, duration = b.total,
-                    ends = timed_box and b.ends or nil, timer = 'game', left = timed_box and not b.ends and b.left or nil,
-                    color = bar == 'off' and 0 or 0xB0000000, text = not text and false or 'below',
-                    tooltip = function()
-                        if not timed_box then return b.name .. '\nUntil removed' end
-                        local left = b.ends and math.max(0, b.ends - clock()) or b.left
-                        return ('%s\n%d s left of %d s'):format(b.name, math.ceil(left), math.floor(b.total + 0.5))
-                    end,
-                })
-            end
+    ui.group('buffs', version .. ' ' .. p.x .. ' ' .. p.y .. ' ' .. tostring(ask.version), function()
+        for i, r in ipairs(column) do row_boxes(r, p.x + COLUMNS * 34, p.y + (i - 1) * ROW) end
+        for _, at in ipairs(ask.list or {}) do
+            local r = beside[at.id]
+            if r then strip_boxes(r, at, ask.scale) end
         end
     end)
 end

@@ -5,7 +5,7 @@ return {
     version = '0.1.0',
     author = 'Sacred Gear',
     recommended = {'sacred-theme'},
-    description = 'The buffs on your hero and companions as small boxes: icon, name, time left, a shade that runs down as the time runs out, '
+    description = 'The buffs on your hero, mercenaries and companions as small boxes beside their portraits: icon, name, time left, a shade that runs down as the time runs out, '
         .. 'and a tooltip. Move it in the layout editor (ALT).',
     settings = {
         {id = 'renderer', type = 'choice', label = 'Drawn with', default = 'gear',

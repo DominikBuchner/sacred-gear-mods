@@ -113,6 +113,22 @@ function M.new(env)
 
     local P = {}
 
+    -- Other mods draw beside the portraits (Buff watch):
+    --   local ask = {room = 68}; gear.emit('companions.portraits', ask)
+    -- `room` (at a portrait size of 100) is kept free left of every portrait for as long as it is asked for. The answer:
+    -- ask.list = {{id = creature id, x, y}, ...} of the portraits on screen, ask.scale and ask.version (a new number when
+    -- any of that changed). The tables are the portraits' own: read them, keep nothing.
+    local room, asked_at = 0, -1
+    local places = {list = {}, scale = 1, version = 0}
+    local function place_count(n)
+        local list = places.list
+        for i = #list, n + 1, -1 do list[i], places.version = nil, places.version + 1 end
+    end
+    gear.on('companions.portraits', function(ask)
+        room, asked_at = math.max(0, math.min(160, tonumber(ask.room) or 0)), gear.time()
+        ask.list, ask.scale, ask.version = places.list, places.scale, places.version
+    end)
+
     -- What the group draws, read from the state of the last P.draw.
     local function all()
         for _, h in ipairs(heroes) do cell(h, h.x, h.y, layout[3], h.hover) end
@@ -121,10 +137,10 @@ function M.new(env)
     -- hidden: the party window is open. It lists every hero, and with many companions the portrait columns reach under it.
     function P.draw(hidden)
         rect = nil
-        if hidden or not setting('portraits', true) or not party.available() then return end
+        if hidden or not setting('portraits', true) or not party.available() then return place_count(0) end
         local now = gear.time()
         if now - read_at >= READ_EVERY or now < read_at then read_at = now; read() end
-        if #heroes == 0 then return end
+        if #heroes == 0 then return place_count(0) end
         -- The size (setting) scales the whole grid. Under the game's column: as many rows as fit down the screen's right edge
         -- (the taskbar is in the middle), then a further column to the left. Placed by hand: a grid of the columns setting,
         -- left to right, then top to bottom (1 column: one under the other).
@@ -132,48 +148,57 @@ function M.new(env)
         local s = math.max(0.3, math.min(1, setting('portrait_size', 100) / 100))
         local follow = setting('portraits_follow', true) and x ~= nil
         local st = ui.state()
+        local free = (now - asked_at < 0.5 and now >= asked_at) and room * s or 0
+        local step = CW * s + free      -- from column to column
         local rows, cols
         if follow then
             rows = math.max(1, math.floor(((st.screen_bottom or 768) - 24 - y) / (ROW * s)))
             cols = math.ceil(#heroes / rows)
         else
             -- no wider than the screen (the layout then keeps the whole grid on it, as the game keeps its windows): wraps earlier
-            local fit = math.floor(((st.screen_right or 1024) - (st.screen_left or 0)) / (CW * s))
+            local fit = math.floor(((st.screen_right or 1024) - (st.screen_left or 0)) / step)
             cols = math.max(1, math.min(#heroes, setting('portrait_columns', 1), fit))
             rows = math.ceil(#heroes / cols)
         end
         if follow and (not placed_at or placed_at[1] ~= x or placed_at[2] ~= y) then
             if ui.set_panel_rect('companions:portraits', x, y) then placed_at = {x, y} end
         end
-        local w = follow and PW - 4 or cols * CW * s
+        local w = follow and PW - 4 or cols * step
         local p = ui.panel('portraits', 'Companions', x or cfg.portraits_x or 932, y or cfg.portraits_y or 260, w,
             math.min(#heroes, rows) * ROW * s, panel_opts)
-        if not p.open then return end
+        if not p.open then return place_count(0) end
         local l = layout
-        if l[1] ~= p.x or l[2] ~= p.y or l[3] ~= s or l[4] ~= follow or l[5] ~= rows or l[6] ~= cols then
-            l[1], l[2], l[3], l[4], l[5], l[6], changed = p.x, p.y, s, follow, rows, cols, true
+        if l[1] ~= p.x or l[2] ~= p.y or l[3] ~= s or l[4] ~= follow or l[5] ~= rows or l[6] ~= cols or l[7] ~= free then
+            l[1], l[2], l[3], l[4], l[5], l[6], l[7], changed = p.x, p.y, s, follow, rows, cols, free, true
         end
         for i, h in ipairs(heroes) do
             local gx, gy
             if follow then
                 -- columns grow to the left of the game's, scaled from the right edge
                 gx, gy = -math.floor((i - 1) / rows) * CW, ((i - 1) % rows) * ROW
-                gx = p.x + (PW - 4) + (gx - (PW - 4)) * s
+                gx = p.x + (PW - 4) + (gx - (PW - 4)) * s - math.floor((i - 1) / rows) * free
             else
-                gx, gy = ((i - 1) % cols) * CW, math.floor((i - 1) / cols) * ROW
-                gx = p.x + gx * s
+                gy = math.floor((i - 1) / cols) * ROW
+                gx = p.x + free + ((i - 1) % cols) * step
             end
             gy = p.y + gy * s
             h.x, h.y = gx, gy
+            local at = places.list[i]
+            if not at then at = {}; places.list[i] = at end
+            if at.id ~= h.c.id or at.x ~= gx or at.y ~= gy or places.scale ~= s then
+                at.id, at.x, at.y, places.version = h.c.id, gx, gy, places.version + 1
+            end
             local r = ui.region(h.id, gx, gy, PW * s, ROW * s, h.region)
             if i == 1 and not r.hidden then rect = {x = gx, y = gy, w = PW * s, h = ROW * s} end
             if r.clicked and not h.dead then env.play(h.c); read_at = -1 end
             if r.hover ~= h.hover then h.hover, changed = r.hover, true end
         end
+        place_count(#heroes)
+        places.scale = s
         if not ui.group then return all() end
         if changed then
             changed = false
-            local parts = {p.x, p.y, s, follow and 1 or 0, rows, cols}
+            local parts = {p.x, p.y, s, follow and 1 or 0, rows, cols, free}
             for _, h in ipairs(heroes) do
                 parts[#parts + 1] = table.concat({h.c.id, h.image or 0, h.level, h.dead and 1 or 0, h.xp, h.red, h.hover and 1 or 0}, ',')
             end

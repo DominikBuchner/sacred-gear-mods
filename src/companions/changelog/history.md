@@ -1,3 +1,7 @@
+## v0.8.3 (2026-12-12)
+
+- Improved: the portraits make room for Buff watch, so each hero's buffs fit beside the portrait.
+
 ## v0.8.2 (2026-12-12)
 
 - Improved: the party thinks ten times a second instead of every frame, and the portraits are drawn directly: much less frame time.
