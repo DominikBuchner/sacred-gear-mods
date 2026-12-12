@@ -1,0 +1,21 @@
+<rml>
+<head>
+    <title>Buffs</title>
+    <link type="text/rcss" href="buffs.rcss"/>
+</head>
+<body data-model="model">
+<div id="buffs" class="bare" data-panel="buffs" data-title="Buffs" data-if="on" data-style-left="px" data-style-top="py">
+    <div class="bwrow" data-for="h : rows">
+        <button class="bw" data-for="b : h.buffs" data-attr-id="b.id">
+            <span class="bwpic">
+                <span class="bwname">{{ b.name }}</span>
+                <img class="bwicon" data-if="b.icon != ''" data-attr-src="b.icon"/>
+                <span class="bwshade" data-style-transform="b.shade"></span>
+            </span>
+            <span class="bwtime">{{ b.time }}</span>
+            <span class="bwtip"><span class="bwtipname">{{ b.full }}</span><span>{{ b.tip }}</span></span>
+        </button>
+    </div>
+</div>
+</body>
+</rml>

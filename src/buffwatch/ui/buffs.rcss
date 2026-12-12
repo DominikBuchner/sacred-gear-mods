@@ -1,0 +1,15 @@
+/* One row per hero, as high as a portrait of the game's column (132 dp); inside it the boxes wrap after six. Looks the same
+   with and without a theme: the buttons are styled here in full. */
+#buffs { position: absolute; width: 204dp; }
+.bwrow { display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; width: 204dp; min-height: 132dp; }
+button.bw { display: block; position: relative; width: 30dp; height: 42dp; min-width: 0; margin: 0 4dp 2dp 0; padding: 0; border: 0; background-color: transparent; decorator: none; }
+.bwpic { display: block; position: relative; width: 30dp; height: 30dp; background-color: #201810e0; }
+.bwname { display: block; position: absolute; left: 0dp; top: 8dp; width: 30dp; text-align: center; font-size: 11dp; color: #e8c878; }
+.bwicon { position: absolute; left: 0dp; top: 0dp; width: 30dp; height: 30dp; }
+.bwshade { display: block; position: absolute; left: 0dp; top: 0dp; width: 30dp; height: 30dp; transform-origin: center top; background-color: #000000b0; }
+.bwtime { display: block; text-align: center; font-size: 11dp; line-height: 12dp; color: #ffffff; }
+/* the tooltip: left of the box under the mouse or the controller's cursor */
+.bwtip { display: none; position: absolute; right: 34dp; top: 0dp; width: 150dp; padding: 4dp 6dp; border: 1dp #8a7040; background-color: #100c08f0; text-align: left; font-size: 12dp; color: #e0e0e0; z-index: 10; }
+.bwtipname { display: block; color: #e8c878; }
+.bwtip span { display: block; }
+button.bw:hover .bwtip, button.bw:focus .bwtip { display: block; }
