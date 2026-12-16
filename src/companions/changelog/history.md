@@ -1,3 +1,7 @@
+## v0.8.4 (2026-12-17)
+
+- Fixed: companions no longer stand still for seconds while enemies are near, waiting for a buff the game never casts (most noticeable with No global cooldown).
+
 ## v0.8.3 (2026-12-13)
 
 - Improved: the portraits make room for Buff watch, so each hero's buffs fit beside the portrait.

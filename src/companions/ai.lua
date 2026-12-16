@@ -362,10 +362,12 @@ local function entries_of(c, ability)
     return by, left
 end
 
--- A cast takes up to some seconds to take effect, the game shows the companion as idle before that, and another order in
--- that time drops the cast (the next buff, an attack, a step). So a companion waits for one of these buffs to arrive.
+-- A cast takes up to some seconds to take effect, and another order in that time drops it (the next buff, an attack, a
+-- step). So a companion waits for one of these buffs to arrive, as long as they are busy casting it. The game takes some
+-- orders and does nothing (a buff that still runs, an interrupted cast): after IDLE_SECONDS without casting the wait ends.
 -- True while it waits; a cast that never arrived is tried again (twice at most, then after its regeneration time).
 local CAST_SECONDS = 8
+local IDLE_SECONDS = 1
 local function casting_buff(c, s, now)
     local b = s.casting
     if not b then return false end
@@ -373,8 +375,11 @@ local function casting_buff(c, s, now)
     for effect in pairs(by) do
         if effect ~= MARK_EFFECT and left > b.left + 0.5 then s.casting, s.tries[b.id] = nil, nil return false end
     end
-    if now - b.at < CAST_SECONDS then return true end
+    local action = c:action()
+    if action == 'busy' or action == 'ability' then b.busy_at = now end
+    if now - b.at < CAST_SECONDS and now - (b.busy_at or b.at) < IDLE_SECONDS then return true end
     s.casting = nil
+    if b.left > 1 then s.tries[b.id] = nil return false end   -- it still runs: no need to try again
     s.tries[b.id] = (s.tries[b.id] or 0) + 1
     if s.tries[b.id] <= 2 then s.self_at[b.id] = nil else s.tries[b.id] = nil end
     return false
