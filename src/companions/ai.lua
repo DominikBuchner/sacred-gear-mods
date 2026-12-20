@@ -230,6 +230,11 @@ local function pick_ability(c, s, now, target, heroes, tactics, opts)
             else
                 ok = target ~= nil
                 ok = ok and form_art_ready(c, s, now, a.id, a.regen_max)
+                -- The cooldown of the ability that was ordered is not started by the game for an order (ReBorn: the hero you
+                -- play gets it through the game's own skill slot code, the entries of other heroes only the cooldown of the
+                -- abilities that share it). Without our own timer the same ability would be ordered again at once, and the
+                -- other arts and spells (traps, summons, special arrows) never get their turn.
+                ok = ok and now - ((s.cast_at or {})[a.id] or -1000) >= (a.regen_max or 0)
             end
             if ok then
                 local score = (a.level + a.bonus) + (use == 'self' and 500 or 0)
@@ -935,8 +940,10 @@ function M.think(c, leader, slot, count, now, heroes, opts, tactics)
                     if use ~= 'target' then s.self_at[a.id] = now end
                     if use == 'self' then cast_started(c, s, a.id, now) end
                     if a.id == SOAR then s.takeoff = now end
+                    s.cast_at = s.cast_at or {}
+                    if not M.is_combo(a.id) then s.cast_at[a.id] = now end
                     for _, id in ipairs(M.is_combo(a.id) and a.arts or {a.id}) do
-                        if NEEDS_FORM[id] then s.cast_at = s.cast_at or {}; s.cast_at[id] = now end
+                        if NEEDS_FORM[id] then s.cast_at[id] = now end
                     end
                     s.target = target.id
                     return
