@@ -1,3 +1,9 @@
+## v0.2.1 (2026-12-21)
+
+- Fixed: the pause after a root or stun on your heroes now keeps the root from growing its plants and takes off any root that still holds you, so enemies casting again and again no longer root you during the pause.
+- Fixed: on horseback the root and stun count as on your hero: the shorter duration and the pause now apply to the horse that carries you.
+- Fixed: a caster that was not seen as an enemy for a moment made the root hold its full 3 s.
+
 ## v0.2.0 (2026-12-10)
 
 - Fixed: shortening enemy root and stun now works: monsters' roots get shorter by the percentage (3 s at 100 %, 1.5 s at 50 %).
