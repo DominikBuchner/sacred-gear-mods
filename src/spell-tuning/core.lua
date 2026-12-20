@@ -95,8 +95,9 @@ end
 -- The values to write for a spell: `original` is a table field -> value as the game made it, `percent` {duration, strength,
 -- damage} in percent, `level` the spell level of the cast (a hero's), nil for another creature. The duration in the record is
 -- written for heroes only, and for the spells of M.DURATION: how long a monster's root holds does not come from the record (see
--- M.hold).
-function M.plan(id, original, percent, level)
+-- M.hold). `paused`: a hero is in the pause after a root or stun (M.hold), so a monster's root grows no plant (a duration under
+-- 5 s) and holds nobody.
+function M.plan(id, original, percent, level, paused)
     local out = {}
     for group, fields in pairs(M.GROUPS) do
         local p = percent[group] or 100
@@ -105,6 +106,10 @@ function M.plan(id, original, percent, level)
                 if level then at_level(out, id, group, f, original, p, level) else by_field(out, id, group, f, original, p) end
             end
         end
+    end
+    if paused and not level and M.MINIMUM[id] then
+        out.param0_base = 0
+        if (original.param0_per_level or 0) ~= 0 then out.param0_per_level = 0 end
     end
     return out
 end
@@ -130,15 +135,23 @@ function M.hold(state, id, seconds, percent, pause, now)
 end
 
 -- A cast that arrives while the hero is still held renews the effect with the game's own time, without a new effect the mod
--- could change. Asked each frame with `held` = the hero still has the effect of state.cast: true when the mod must take it
--- off. With a pause it goes at once, without one the renewed effect gets the shortened time once more.
+-- could change, and the plants of a root hold on their own. Asked each frame with `held` = the hero (or its horse) still has the
+-- effect of a crowd control spell: true when the mod must take it off. In the pause everything that still holds goes at once
+-- (once the shortened time of the cast is over), without a pause the renewed effect gets the shortened time once more.
 function M.expired(state, held, pause, now)
     local cast = state.cast
-    if not cast or now < cast.till + 0.2 then return false end
+    if cast and now < cast.till + 0.2 then return false end
     if not held then state.cast = nil return false end
+    if pause > 0 and state.blocked_until and now < state.blocked_until then state.cast = nil return true end
+    if not cast then return false end
     if pause > 0 or cast.again or cast.seconds <= 0 then state.cast = nil return true end
     cast.again, cast.till = true, now + cast.seconds
     return false
+end
+
+-- Whether the pause of `state` (a hero's table of M.hold) is running.
+function M.paused(state, now)
+    return state.blocked_until ~= nil and now < state.blocked_until
 end
 
 return M

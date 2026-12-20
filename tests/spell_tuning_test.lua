@@ -68,4 +68,20 @@ s = {}
 core.hold(s, 40, 3, 50, 0, 10)
 ok(core.expired(s, false, 0, 12) == false and s.cast == nil, 'ran out by itself')
 
+-- the pause: a root that still holds (a plant of its own, after the time of the cast) goes off, also when no cast is known any more
+s = {}
+core.hold(s, 40, 3, 100, 5, 10)
+ok(core.expired(s, false, 5, 13.5) == false and s.cast == nil, 'the cast is over and nothing holds')
+ok(core.expired(s, true, 5, 16) == true, 'in the pause a root that holds is taken off even without a cast')
+ok(core.expired(s, true, 5, 40) == false, 'after the pause it is left alone')
+ok(core.paused(s, 16) == true and core.paused(s, 40) == false and core.paused({}, 1) == false, 'paused')
+-- a monster's root in the pause grows no plants; other casts and heroes are not touched
+local druid = {param0_base = 14, param0_per_level = 1, param0_cap = 30}
+local full = {duration = 100, strength = 100, damage = 100}
+local pp = core.plan(40, druid, full, nil, true)
+ok(pp.param0_base == 0 and pp.param0_per_level == 0, 'a monster root during the pause has no duration (no plant)')
+ok(core.plan(40, druid, full, nil, false).param0_base == nil, 'without a pause nothing is written')
+ok(core.plan(40, druid, full, 6, true).param0_base == nil, 'a hero is not held back by the pause')
+ok(core.plan(25, {param0_base = 12}, full, nil, true).param0_base == nil, 'the stun has no plants: left to the effect')
+
 if failures == 0 then print('spell-tuning: all tests passed') else os.exit(1) end
