@@ -2,7 +2,7 @@
 return {
     id = 'spawn-rate',
     name = 'Spawn rate',
-    version = '1.1.1',
+    version = '1.1.2',
     author = 'kirides',
     description = 'Multiplies the creatures the game spawns, from 1x (the game as it is) up to 100x. Every hostile creature around you, those the world creates and those already there, brings extra ones of its kind with it. Also in network games (LAN, open net), when every player has the mod: each computer multiplies the creatures it simulates. Safeguards keep the frame rate up.',
     settings = {

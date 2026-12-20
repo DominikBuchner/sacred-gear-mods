@@ -1,3 +1,9 @@
+## v1.1.2 (2026-12-20)
+
+- Fixed: extras no longer come out as allies (NPC tag, not attackable) when the original turned friendly; one that does is removed.
+- Fixed: creatures the game makes as copies of a hurt monster (Split modifier, summons) were multiplied like new spawns; they are now left alone.
+- Improved: extras appear 1 to 3 tiles from their original instead of 1.5 to 5, so fewer end up behind walls or cliffs.
+
 ## v1.1.1 (2026-12-08)
 
 - Fixed: extra creatures are no longer written into savegames, where they piled up and made saves large. After a load, the ones that were still alive are made again next to their original. Needs Sacred Gear 0.29.0 or newer.
