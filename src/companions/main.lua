@@ -225,11 +225,19 @@ end
 
 -- The game forgets a companion's name on every load: give it again whenever it differs.
 local function apply_names()
+    -- The main hero (object 1) names the party. While a load is still putting heroes together it is missing: record() then returns a blank record and every companion would get a default name. Nothing is renamed until the main hero is there.
+    if not party_key() or not (gear.world.object(1):name() or ''):find('%S') then return end
     for _, c in ipairs(party.heroes()) do
         if c.id >= party.FIRST_ID then
             local r = record(c.id)
             if not r.name then
-                r.name = default_name(c)
+                -- a name the game kept (not its own "playernameN" / "Anonymous") is the hero's: only a hero without one gets a default
+                local own = clean_name(c:name() or '')
+                if own ~= '' and own ~= 'Anonymous' and not own:lower():find('^playername') then
+                    r.name = clean_name(own:sub(1, 30))
+                else
+                    r.name = default_name(c)
+                end
                 store:changed()
             end
             local clean = clean_name(r.name)

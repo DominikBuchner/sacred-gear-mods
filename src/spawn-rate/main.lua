@@ -11,7 +11,8 @@
 local core = require('core')
 local W, S = gear.world, gear.settings
 
-local RING_INNER, RING_OUTER = gear.world.TILE * 1.5, gear.world.TILE * 5   -- where the extras appear around the original
+local RING_INNER, RING_OUTER = gear.world.TILE * 1, gear.world.TILE * 3     -- where the extras appear around the original (close: a wide ring reached over walls and cliffs)
+local COPY_RADIUS, COPY_NEAR_HERO = gear.world.TILE * 3, gear.world.TILE * 20 -- a new creature this close to a hurt one of its kind, near the hero, is a copy (Split)
 local QUEUE_LIMIT = 4000                                                    -- jobs waiting at most
 local PRUNE_EVERY = 2                                                       -- seconds between the checks which extras are gone
 local SCAN_EVERY = 1.5                                                      -- seconds between the looks around the hero
@@ -67,7 +68,7 @@ local resume = {}           -- 'id:type' -> extras still owed to an original (fr
 local temporary = {}        -- extra id -> its type: Sacred Gear leaves it out of savegames (also after it died)
 local origin_of = {}        -- extra id -> 'id:type' of the original it was made for
 local restore               -- {extras = {id, type, ...}, t, next}: extras the loaded savegame holds, to be found once it is there
-local stats = {made = 0, refused = 0, failed = 0, gave_up = 0, from_scan = 0, from_events = 0, ordered = 0}
+local stats = {made = 0, refused = 0, failed = 0, gave_up = 0, from_scan = 0, from_events = 0, ordered = 0, copies = 0}
 local prune_t, scan_t, drop_t, awaken_t, clock = 0, 0, 0, 0, 0
 local ordered = {}          -- extra id -> clock when it was last ordered to attack
 local order_failed_logged, like_failed_logged, level_failed_logged = false, false, false
@@ -130,8 +131,28 @@ local function consider(c, id, ty, x, y, layer, how)
     end
 end
 
+-- A creature the game made next to a hurt creature of its kind, close to the hero, is a copy of it (the Split modifier of the hero's equipment, a summon of the monster), not a sector filling: sector packs are unhurt. A copy is marked as seen and not multiplied, otherwise every Split would bring `rate` copies and each of them `rate` more with an area spell.
+local function is_copy(ev)
+    local hero = W.hero()
+    if not hero then return false end
+    local hx, hy, hl = hero:position()
+    if not hx or hl ~= ev.layer or (ev.x - hx) ^ 2 + (ev.y - hy) ^ 2 > COPY_NEAR_HERO ^ 2 then return false end
+    for _, c in ipairs(W.creatures_near(ev.x, ev.y, COPY_RADIUS, {layer = ev.layer, limit = 16})) do
+        if c.id ~= ev.id and c:type() == ev.type and not c:is_dead() then
+            local hp, max = c:hp(), c:max_hp()
+            if hp and max and max > 0 and hp < max and (known[key(c.id, ev.type)] or alive[c.id]) then return true end
+        end
+    end
+    return false
+end
+
 gear.on('creature.created', gear.guard('creature.created', function(ev)
     if rate() <= 1 or not W.can_change() then return end
+    if not known[key(ev.id, ev.type)] and is_copy(ev) then
+        known[key(ev.id, ev.type)] = true
+        stats.copies = stats.copies + 1
+        return
+    end
     consider(ev.creature, ev.id, ev.type, ev.x, ev.y, ev.layer, 'from_events')
 end))
 
@@ -327,7 +348,8 @@ gear.on('frame', gear.guard('frame', function(dt)
         -- the extra takes the faction and aggression of its original (a plain create has the faction of the type, which can differ:
         -- a soldier the game placed is hostile, a soldier made by a plain create is neutral); an original that is gone makes none
         local original = W.object(one.origin)
-        if not original or not original:exists() or original:is_dead() then
+        -- an original that is no longer hostile brings no extras: they would come out as allies
+        if not original or not original:exists() or original:is_dead() or original:is_enemy(hero) ~= true then
             for _, job in ipairs(queue:drop_if(function(j) return j.origin == one.origin end)) do
                 pending[job.origin] = nil
             end
@@ -338,7 +360,12 @@ gear.on('frame', gear.guard('frame', function(dt)
         do
             local x, y = core.scatter(one.x, one.y, RING_INNER, RING_OUTER, math.random)
             local c, err = W.spawn(one.type, x, y, {layer = one.layer, like = original})
-            if c then
+            if c and c:is_enemy(hero) ~= true then
+                -- made as an ally (an NPC that cannot be attacked): taken out again
+                c:remove()
+                c = nil
+                stats.failed = stats.failed + 1
+            elseif c then
                 check_level(c, original)
                 alive[c.id] = one.type
                 alive_count = alive_count + 1
@@ -388,7 +415,7 @@ end)
 -- For the self test: forgets everything the mod knows (a fresh start of the same game).
 gear.on('spawn-rate.reset', function()
     forget_all()
-    stats = {made = 0, refused = 0, failed = 0, gave_up = 0, from_scan = 0, from_events = 0, ordered = 0}
+    stats = {made = 0, refused = 0, failed = 0, gave_up = 0, from_scan = 0, from_events = 0, ordered = 0, copies = 0}
 end)
 -- For the self test: 'write' keeps the marks as a save does, 'read' reads them as a load does.
 gear.on('spawn-rate.marks', function(action) if action == 'write' then write_marks() else read_marks() end end)
