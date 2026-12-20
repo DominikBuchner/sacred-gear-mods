@@ -245,6 +245,7 @@ end
 -- A model of its own (the party window's Tactics page): kept as the model's internal name (the same in every savegame), shown by
 -- creature:set_model. The game forgets it on every load and whenever a hero is made again, so it is set again whenever it differs.
 local skinned = {}    -- hero id -> the texture name set with the model ('' none)
+local dead_since    -- clock the leader was first seen dead (nil while alive)
 local scaled = {}     -- hero id -> the scale last set (the game forgets scales with the savegame: cleared on session.start)
 local function apply_models()
     local types = gear.data.object_types
@@ -740,8 +741,10 @@ gear.on('simulation.tick', guard('think', function(dt)
             if c.id >= party.FIRST_ID and c:is_dead() then mark_fallen(c) end
         end
     end
+    -- right after a load the leader can read hp 0 for a moment: only a death that lasts hands the lead over
+    if not leader:is_dead() then dead_since = nil elseif not dead_since then dead_since = clock end
     if leader:is_dead() then
-        if setting('switch_on_death', true) then
+        if setting('switch_on_death', true) and clock - dead_since >= 2 then
             for i = 2, #heroes do
                 if not heroes[i]:is_dead() and play(heroes[i]) then
                     toast(name_of(heroes[i]) .. ' takes the lead')
@@ -791,6 +794,7 @@ end))
 
 gear.on('session.start', guard('session', function()
     next_think, next_names = {}, 0
+    dead_since = nil
     scaled = {}
     skinned = {}
     files.loaded = false
