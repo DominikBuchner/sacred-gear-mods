@@ -473,7 +473,8 @@ local function keep_up(c, s, now, opts, tactics)
         if always[a.id] and a.ready and (a.regen or 0) <= 0.05 and M.use_of(a.id) == 'self' and tactics.abilities[a.id] ~= false
             and now - ((s.cast_at or {})[a.id] or -1000) >= (a.regen_max or 0) then
             local _, left = entries_of(c, a.id)
-            local ok = left <= 0.5
+            -- not before the old one is gone: the game drops a cast while the buff still runs, but starts its cooldown
+            local ok = left <= 0
             -- Entrench roots the Dwarf: still only with an enemy near. A form cast in flight would ground the Daemon.
             if a.id == ENTRENCH then ok = ok and M.enemy_near(c, ENTRENCH_RANGE) end
             if M.FORM_GROUP[a.id] then ok = ok and not s.flying_since end

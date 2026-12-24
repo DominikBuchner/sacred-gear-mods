@@ -1,3 +1,7 @@
+## v0.9.1 (2026-12-24)
+
+- Fixed: with "Always on", a buff is cast again right after it runs out; before, the first new cast was often lost and only its cooldown started.
+
 ## v0.9.0 (2026-12-24)
 
 - New: "Always on" for a companion's buffs and self arts (Tactics): they cast it again as soon as its effect has run out, also outside fights. Blazing Disc and other arts that leave no buff are cast again as soon as their cooldown is over.
