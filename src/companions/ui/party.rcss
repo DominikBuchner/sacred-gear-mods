@@ -48,6 +48,11 @@ a.mv.off, a.mv.off:hover, a.mv.off:focus { opacity: 0.3; cursor: default; }
 .aname { flex: 1; text-align: left; }
 .mvs { margin-left: auto; text-align: right; }
 
+/* "Always on" of a self buff: a column of its own left of the arrows, empty for the other abilities; dimmed while the ability is switched off */
+.aon { display: inline-block; width: 140dp; flex: none; }
+.aonbox { display: flex; flex-direction: row; align-items: center; }
+.aon.unused { opacity: 0.4; }
+
 /* The open drop-down's list: a top-level element of the document (see party.rml), above the windows. Its origin marker takes no room and no mouse. */
 #party-origin { position: absolute; left: 0px; top: 0px; width: 1px; height: 1px; visibility: hidden; }
 #party-pop { position: absolute; z-index: 300; }

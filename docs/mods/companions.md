@@ -36,7 +36,7 @@ hero slots belong to the players).
    comes near; *Defensive*: protects the hero you play; *Passive*: only follows; *Wait here*: stays at the spot where they stand, fights what comes near and walks back to the spot afterwards), a **name**, and **tactics**: how they fight
    (weapon and combat arts; combat arts only, keeping back in between, for a battle mage; weapon first; or
    ranged weapon: they take up the bow, crossbow or musket of their weapon slots when a fight starts) and the
-   combat arts, spells and combos they may use on their own. *Dismiss* sends a companion away for good (empty their backpack first:
+   combat arts, spells and combos they may use on their own (and which buffs they keep *Always on*, see below). *Dismiss* sends a companion away for good (empty their backpack first:
    what they wear is lost). A companion who is hit fights back at whoever hit them, also when you (or the hero you play) are far
    away, instead of running back to you in the middle of the fight.
 
@@ -81,6 +81,12 @@ Experience: what one party hero earns from kills and quests also goes to the oth
 play falls, you play a living companion (setting).
 
 **Looks like** (*Tactics* on a hero's row, needs a Sacred Gear with `creature:set_model`): pick the look of any creature of the game, an Ice Elf for example, from the game's list of creatures. The hero keeps their class, stats, equipment and abilities; they take that creature's body and animations. *Own* gives the hero's own look back. Bodies that draw untextured on a hero (ogres, the fire troll) get the model's own texture of the game, found by the model's file name; a body with no such texture keeps its own. *Skin* picks any texture of the game instead (a search list: the textures that fit the model first, then alphabetical; *Auto* goes back to the automatic one). *Size* (50 to 300 %) draws the hero smaller or larger (looks only: reach, stats and hit boxes stay), with any look. The look is kept with the savegame and with a hero kept for other savegames, and works for the hero you play too. They walk, stand, fight and use combat arts with the creature's body. Not every creature has an animation for everything a hero does (a spell, a combat art, dying): which ones play has been checked for the Ice Elf only. What the hero wears or wields is not shown on a creature's body unless the body has a place for it; the hero still has and uses it.
+
+**Always on** (*Tactics*, on a buff or an art the companion uses on themselves, for example Blazing Disc, Stone Skin or
+a Daemon's form): the companion casts it again as soon as its effect has run out, in and out of fights, whatever *Buffs
+and auras* says. An art that leaves no buff behind (Blazing Disc) is cast again as soon as its cooldown is over. The
+Daemon's flight and forms replace each other, so only one of them can be always on. Switching the ability off also stops
+this.
 
 **Hardcore companions** (setting, off by default): a companion who falls is gone for good, with what they carry. This
 belongs to the savegame: a savegame written before the fall still has them, one written after it does not.

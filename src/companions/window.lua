@@ -140,14 +140,18 @@ function M.new(env)
             by_id[id] = {hero = c, ability = a.id}
             by_id['mup' .. c.id .. '_' .. a.id] = {hero = c, ability = a.id}
             by_id['mdn' .. c.id .. '_' .. a.id] = {hero = c, ability = a.id}
+            by_id['aon' .. c.id .. '_' .. a.id] = {hero = c, ability = a.id}
             t.abilities[#t.abilities + 1] = {id = id, used = true, on = r.abilities[tostring(a.id)] ~= false,
+                can_always = a.use == 'self', id_aon = 'aon' .. c.id .. '_' .. a.id,
+                always = a.use == 'self' and r.always ~= nil and r.always[tostring(a.id)] == true,
                 id_up = 'mup' .. c.id .. '_' .. a.id, id_dn = 'mdn' .. c.id .. '_' .. a.id, off_up = i == 1, off_dn = i == #used,
                 text = a.combo and info.name or ('%s (level %d)'):format(info.name, a.level + a.bonus),
                 tip = ('Used %s. Priority %d of %d: the arrows move it up or down, the one at the top is used first'):format(USE_LABEL[a.use], i, #used)}
         end
         for _, a in ipairs(unused) do
             local info = ai.ability_info(a.id)
-            t.abilities[#t.abilities + 1] = {id = 'use' .. c.id .. '_' .. a.id, used = false, on = false, text = info.name, tip = ''}
+            t.abilities[#t.abilities + 1] = {id = 'use' .. c.id .. '_' .. a.id, used = false, on = false, text = info.name, tip = '',
+                can_always = false, id_aon = '', always = false}
         end
         m.tac = t
         m.tac_on = true
@@ -477,6 +481,23 @@ function M.new(env)
             local c
             for _, h in ipairs(party.heroes()) do if h.id == win.tactics then c = h end end
             if c then env.clear_model(c) end
+        end)
+        on('[id^=aon]', function(e)
+            local t = target(e)
+            if not t then return end
+            local r = record(t.hero.id)
+            local key = tostring(t.ability)
+            r.always = r.always or {}
+            if r.always[key] then
+                r.always[key] = nil
+            else
+                -- the Daemon's forms replace each other: only one of them can stay up
+                if ai.FORM_GROUP[t.ability] then
+                    for id in pairs(ai.FORM_GROUP) do r.always[tostring(id)] = nil end
+                end
+                r.always[key] = true
+            end
+            store:changed()
         end)
         on('[id^=use]', function(e)
             local t = target(e)

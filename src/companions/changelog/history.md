@@ -1,3 +1,7 @@
+## v0.9.0 (2026-12-24)
+
+- New: "Always on" for a companion's buffs and self arts (Tactics): they cast it again as soon as its effect has run out, also outside fights. Blazing Disc and other arts that leave no buff are cast again as soon as their cooldown is over.
+
 ## v0.8.6 (2026-12-24)
 
 - Fixed: companions waited too long between casts since 0.8.5; the own cooldown timer is dropped for arts whose cooldown the game keeps itself.

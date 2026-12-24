@@ -125,6 +125,10 @@ M.FORMS = FORMS
 
 M.NEVER, M.HEALING = NEVER, HEALING
 
+-- The Daemon's flight and forms replace each other: only one of them can be kept up.
+M.FORM_GROUP = {[SOAR] = true}
+for id in pairs(GROUNDING) do M.FORM_GROUP[id] = true end
+
 local info_cache = {}       -- ability id -> {mode, name}
 function M.ability_info(id)
     local c = info_cache[id]
@@ -221,6 +225,8 @@ local function pick_ability(c, s, now, target, heroes, tactics, opts)
         -- (see below) seen regenerating: the game keeps this cooldown itself, so the own timer is not needed
         if s.cast_at and s.cast_at[a.id] and (a.regen or 0) > 0.05 and not NEEDS_FORM[a.id] then s.cast_at[a.id] = nil end
         local use = a.ready and M.use_of(a.id)
+        -- a self buff set to "Always on" is keep_up's alone
+        if use == 'self' and tactics.always and tactics.always[a.id] then use = nil end
         if use and use ~= 'form' and use ~= 'heal' and tactics.abilities[a.id] ~= false then
             local ok = true
             if use == 'self' then
@@ -394,8 +400,8 @@ local function casting_buff(c, s, now)
     return false
 end
 
-local function cast_started(c, s, id, now)
-    if not (c.effects and M.ALLY_BUFFS[id]) then return end
+local function cast_started(c, s, id, now, keep)
+    if not (c.effects and (keep or M.ALLY_BUFFS[id])) then return end
     local _, left = entries_of(c, id)
     s.tries = s.tries or {}
     s.casting = {id = id, at = now, left = left}
@@ -452,6 +458,42 @@ local function share_step(c, s, now, heroes, opts)
             sh.left = left
         end
     end
+end
+
+-- Always on (tactics): a self buff is cast again as soon as what it gave has run out, in and out of fights. It has run out
+-- when none of its entries are left in the effect list and the game's cooldown is over; some arts leave no entry at all
+-- (Blazing Disc), for them the cooldown is all there is. True when an order went out.
+local function keep_up(c, s, now, opts, tactics)
+    local always = tactics.always
+    if not (always and next(always) and opts.use_abilities and c.effects) or now - s.ability_at < 2 then return false end
+    local best, best_score
+    for _, a in ipairs(c:abilities() or {}) do
+        -- the game keeps this cooldown itself: its own `ready` is the truth (see pick_ability)
+        if s.cast_at and (a.regen or 0) > 0.05 then s.cast_at[a.id] = nil end
+        if always[a.id] and a.ready and (a.regen or 0) <= 0.05 and M.use_of(a.id) == 'self' and tactics.abilities[a.id] ~= false
+            and now - ((s.cast_at or {})[a.id] or -1000) >= (a.regen_max or 0) then
+            local _, left = entries_of(c, a.id)
+            local ok = left <= 0.5
+            -- Entrench roots the Dwarf: still only with an enemy near. A form cast in flight would ground the Daemon.
+            if a.id == ENTRENCH then ok = ok and M.enemy_near(c, ENTRENCH_RANGE) end
+            if M.FORM_GROUP[a.id] then ok = ok and not s.flying_since end
+            if ok then
+                local score = tactics.priority and M.priority_score(tactics, a.id) or (a.level + a.bonus)
+                if not best_score or score > best_score then best, best_score = a, score end
+            end
+        end
+    end
+    if not best then return false end
+    share_start(c, s, best, now, opts)
+    if not c:order_ability(best.id, c) then return false end
+    if M.debug then print('keep up', c.id, best.id) end
+    s.ability_at, s.ordered = now, now
+    s.self_at[best.id] = now
+    s.cast_at = s.cast_at or {}
+    s.cast_at[best.id] = now
+    cast_started(c, s, best.id, now, true)
+    if best.id == SOAR then s.takeoff = now end
+    return true
 end
 
 -- Casts a heal when a hero near the caster is below the setting's health. True when it did.
@@ -885,6 +927,11 @@ function M.think(c, leader, slot, count, now, heroes, opts, tactics)
     if dodge_step(c, s, now, lx, ly, opts, ranged) then return end
     if action ~= 'ability' and heal_step(c, s, now, leader, heroes, opts, tactics) then return end
     if flee_step(c, s, now, lx, ly, opts, tactics, holding and s.hold or nil) then return end
+    -- a buff on its way is not cut off by another order; then the ones to keep up, whatever else there is to do
+    if tactics.always and next(tactics.always) then
+        if casting_buff(c, s, now) then s.target = nil return end
+        if action ~= 'ability' and keep_up(c, s, now, opts, tactics) then s.target = nil return end
+    end
     local target
     if tactics.style == 'protector' and behaviour ~= 'passive' and not holding then
         return protect(c, s, now, lx, ly, ll, slot, count, opts)

@@ -165,17 +165,21 @@ local function tactics(id)
     for k, v in pairs(r.abilities) do
         if v == false then off[tonumber(k)] = false end
     end
+    local always = {}
+    for k, v in pairs(r.always or {}) do
+        if v then always[tonumber(k)] = true end
+    end
     local priority
     if r.order then
         priority = {}
         for i, id in ipairs(r.order) do priority[id] = i end
     end
-    return {behaviour = r.behaviour, style = r.style, abilities = off, priority = priority, flee = r.flee, reposition = r.reposition}
+    return {behaviour = r.behaviour, style = r.style, abilities = off, priority = priority, flee = r.flee, reposition = r.reposition, always = always}
 end
 
 -- The tactics a hero file carries: kept next to the file (per mod, all savegames) when a hero is kept, given back when they are
 -- brought again, so a hero keeps their tactics from one session to the next.
-local TACTIC_KEYS = {'name', 'behaviour', 'style', 'abilities', 'order', 'flee', 'reposition', 'model', 'scale', 'skin'}
+local TACTIC_KEYS = {'name', 'behaviour', 'style', 'abilities', 'always', 'order', 'flee', 'reposition', 'model', 'scale', 'skin'}
 local function tactics_copy(r)
     local t = {}
     for _, k in ipairs(TACTIC_KEYS) do
@@ -402,6 +406,7 @@ local function recruit(class)
     r.behaviour = nil
     r.abilities = {}
     r.kept, r.order, r.flee, r.reposition, r.style, r.model, r.scale, r.skin = nil, nil, nil, nil, nil, nil, nil, nil
+    r.always = nil
     r.name = default_name(c)
     store:changed()
     c:set_name(r.name)
@@ -448,6 +453,7 @@ local function bring(f)
     r.purse = nil
     r.abilities = {}
     r.kept, r.order, r.flee, r.reposition, r.style, r.model, r.scale, r.skin = nil, nil, nil, nil, nil, nil, nil, nil
+    r.always = nil
     local file_name = clean_name(f.name)
     r.name = (file_name ~= '' and file_name ~= 'Anonymous') and clean_name(file_name:sub(1, 30)) or default_name(c)
     local kept = prefs.data.kept and prefs.data.kept[f.file]

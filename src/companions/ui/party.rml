@@ -114,6 +114,7 @@
                         <span class="cbox"><input data-if="a.used" data-attr-id="a.id" type="checkbox" class="game-check chk" data-checked="a.on"/></span>
                         <span class="text small aname" data-attr-title="a.tip">{{ a.text }}</span>
                         <span data-if="!a.used" class="muted small">not used by the AI</span>
+                        <span class="aon" data-class-unused="!a.on"><span data-if="a.can_always" class="aonbox" title="Cast again as soon as its effect has run out, also outside fights"><input data-attr-id="a.id_aon" type="checkbox" class="game-check chk" data-checked="a.always"/><span class="small">Always on</span></span></span>
                         <span class="mvs"><a data-if="a.used" data-attr-id="a.id_up" class="mv up" data-class-off="a.off_up" title="Higher priority: used before the ones below"></a><a data-if="a.used" data-attr-id="a.id_dn" class="mv down" data-class-off="a.off_dn" title="Lower priority: used after the ones above"></a></span>
                     </div>
                 </div>
