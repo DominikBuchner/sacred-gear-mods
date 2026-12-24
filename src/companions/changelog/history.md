@@ -1,3 +1,7 @@
+## v0.8.6 (2026-12-24)
+
+- Fixed: companions waited too long between casts since 0.8.5; the own cooldown timer is dropped for arts whose cooldown the game keeps itself.
+
 ## v0.8.5 (2026-12-20)
 
 - Fixed: companions pick their abilities in turn: each art waits for its own cooldown (traps, Unicorn, Multihit, special arrows and bat summons now get cast).

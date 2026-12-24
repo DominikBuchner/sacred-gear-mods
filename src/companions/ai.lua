@@ -218,6 +218,8 @@ end
 local function pick_ability(c, s, now, target, heroes, tactics, opts)
     local best, best_use, best_score
     for _, a in ipairs(c:abilities() or {}) do
+        -- (see below) seen regenerating: the game keeps this cooldown itself, so the own timer is not needed
+        if s.cast_at and s.cast_at[a.id] and (a.regen or 0) > 0.05 and not NEEDS_FORM[a.id] then s.cast_at[a.id] = nil end
         local use = a.ready and M.use_of(a.id)
         if use and use ~= 'form' and use ~= 'heal' and tactics.abilities[a.id] ~= false then
             local ok = true
@@ -234,6 +236,8 @@ local function pick_ability(c, s, now, target, heroes, tactics, opts)
                 -- play gets it through the game's own skill slot code, the entries of other heroes only the cooldown of the
                 -- abilities that share it). Without our own timer the same ability would be ordered again at once, and the
                 -- other arts and spells (traps, summons, special arrows) never get their turn.
+                -- Where the game does keep the cooldown (the art regenerates: regen > 0), its own `ready` is the truth and the
+                -- timer is dropped: regen_max can be longer than the time the game really needs (items and bonuses shorten it).
                 ok = ok and now - ((s.cast_at or {})[a.id] or -1000) >= (a.regen_max or 0)
             end
             if ok then
