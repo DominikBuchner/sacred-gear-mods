@@ -1,3 +1,7 @@
+## v0.4.0 (2026-12-25)
+
+- New: auto pickup (off by default): the items your rules keep go into the backpack by themselves, within a range you choose. Single player.
+
 ## v0.3.6 (2026-11-25)
 
 - New: the mod manager offers to install the Sacred theme along with this mod (optional).

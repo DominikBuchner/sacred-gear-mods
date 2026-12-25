@@ -11,7 +11,7 @@ return {
     version = '0.3.6',
     author = 'Sacred Gear',
     recommended = {'sacred-theme'}, -- optional: the look of the game for the windows (the manager offers it on install)
-    description = 'Picks up only the items you want: by class, quality and category; dims the rest on the ground.',
+    description = 'Picks up only the items you want: by class, quality and category; dims the rest on the ground. Optional auto pickup.',
     automation = true,      -- only for its self test (-gear-auto)
     -- Defaults of what the Mods screen does not list; config.lua in this folder overrides them (see config.lua and
     -- docs/Gear.md). The rules themselves are the settings below, changed in the Mods screen or in the filter's own
@@ -37,6 +37,10 @@ return {
         overlay_x = 16,     -- the overlay's position in the 1024x768 layout
         overlay_y = 150,
         radius = 40,        -- tiles around the hero the filter looks at
+        -- Move the kept items into the backpack by themselves (single player), within auto_radius tiles (1 to 40;
+        -- never further than radius).
+        auto_pickup = false,
+        auto_radius = 10,
         -- self test only
         test_quit = true,
     },
@@ -47,6 +51,9 @@ return {
         {id = 'radius', type = 'number', label = 'Look around the hero (tiles)', min = 5, max = 100, step = 5, default = 40, section = 'General'},
         {id = 'dim_alpha', type = 'number', label = 'Dim filtered labels', min = 0, max = 255, step = 5, default = 70, section = 'General',
             tooltip = 'Alpha of the labels of filtered items (255: not dimmed)'},
+        {id = 'auto_pickup', type = 'bool', label = 'Pick up automatically', default = false, section = 'Auto pickup',
+            tooltip = 'Kept items go into the backpack without walking there. Single player only'},
+        {id = 'auto_radius', type = 'number', label = 'Auto pickup range (tiles)', min = 1, max = 40, step = 1, default = 10, section = 'Auto pickup'},
         {id = 'keep_quest', type = 'bool', label = 'Quest items always', default = true, section = 'General'},
         {id = 'keep_set', type = 'bool', label = 'Set items always', default = false, section = 'General'},
         {id = 'classes_mode', type = 'choice', label = 'Pick up items for', default = 'own', section = 'Classes',

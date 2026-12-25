@@ -1,6 +1,7 @@
 -- A loot filter: the hero picks up only the items the rules allow (config.lua, or the in-game settings panel: F5 or
 -- the overlay's button, kept in the mod manager's gear_mods.json); the labels of the others are dimmed on the ground,
 -- and a small overlay shows the rules in force. Gold is always picked up.
+-- Optionally the kept items move into the backpack by themselves (autopickup.lua).
 --
 -- How it works: every quarter second the mod looks at the items lying around the hero (gear.world.items_near),
 -- decides for each and hands the ones to refuse to Gear (gear.world.pickup_rules), which turns the game's pickup
@@ -51,8 +52,11 @@ local function check_config()
         end
     end
     cfg.potions = type(cfg.potions) == 'table' and cfg.potions or {}
+    cfg.auto_radius = math.max(1, math.min(40, tonumber(cfg.auto_radius) or 10))
 end
 check_config()
+
+local auto = require('autopickup')()
 
 -- The classes whose items are kept (names), nil: any.
 local function wanted_classes(hero)
@@ -94,6 +98,7 @@ local last_items = {}
 
 local function refresh()
     local hero = W.hero()
+    if hero then auto.track(hero) end      -- also while off: what the player has had must be known later
     if not cfg.enabled or not hero then
         W.pickup_rules(nil)
         stats.near, stats.blocked = 0, 0
@@ -114,10 +119,14 @@ local function refresh()
     W.pickup_rules({block = blocked, dim = blocked, dim_alpha = cfg.dim_alpha})
     stats.near, stats.blocked, stats.reasons = #items, #blocked, reasons
     last_items = items
+    if cfg.auto_pickup then auto.run(hero, items, cfg.auto_radius * W.TILE) end
 end
 
 gear.every(0.25, refresh)
-gear.on('session.start', refresh)
+gear.on('session.start', function()
+    auto.reset()
+    refresh()
+end)
 
 ---------------------------------------------------------------------------------------------------------------
 -- The settings panel: the same rules, changed in game.
@@ -126,7 +135,7 @@ gear.on('session.start', refresh)
 -- working copy the rest of the mod reads. pull() takes the player's settings into it, push() writes it back after the
 -- panel changed it. (An old settings.json of this folder is migrated once, below.)
 local S = gear.settings
-local SAVED_KEYS = {'enabled', 'classes', 'min_quality', 'categories', 'potions', 'keep_quest', 'keep_set', 'dim_alpha'}
+local SAVED_KEYS = {'enabled', 'classes', 'min_quality', 'categories', 'potions', 'keep_quest', 'keep_set', 'dim_alpha', 'auto_pickup', 'auto_radius'}
 local pushing = false
 
 local function chosen_classes()
@@ -186,6 +195,8 @@ local function push()
     S.set('keep_quest', cfg.keep_quest ~= false)
     S.set('keep_set', cfg.keep_set == true)
     S.set('dim_alpha', cfg.dim_alpha)
+    S.set('auto_pickup', cfg.auto_pickup == true)
+    S.set('auto_radius', cfg.auto_radius)
     S.set('min_quality', cfg.min_quality)
     S.set('classes_mode', cfg.classes == 'own' and 'own' or cfg.classes == false and 'any' or 'chosen')
     local picked = {}
@@ -263,6 +274,7 @@ local function olines()
     add('Potions:', #taken > 0 and table.concat(taken, ', ') or 'none')
     add('Set items:', cfg.keep_set and 'always' or 'by rule')
     add('Quest items:', cfg.keep_quest and 'always' or 'by rule')
+    add('Auto pickup:', cfg.auto_pickup and (cfg.auto_radius .. ' tiles') or 'off')
     add('Nearby:', ('%d items, %d filtered'):format(stats.near, stats.blocked))
     add('Refused pickups:', tostring(W.pickup_refused()))
     return out
@@ -278,6 +290,7 @@ local function snapshot(visible)
         settings_open = settings_open, dd = open_filter, mode = tostring(mode), min_quality = cfg.min_quality,
         dd_quality = {}, classes = {}, cats = {}, potions = {},
         keep_set = cfg.keep_set == true, keep_quest = cfg.keep_quest ~= false, dim = cfg.dim_alpha,
+        auto_pickup = cfg.auto_pickup == true, auto_radius = cfg.auto_radius,
     }
     for i, rule in ipairs(QUALITY_OPTIONS) do m.dd_quality[i] = {id = 'ddq' .. i, label = rule, on = rule == cfg.min_quality} end
     if settings_open then
@@ -324,12 +337,15 @@ local function load_doc()
     doc, err = ui.rml.load('ui/filter.rml', {dp = true, model = m, on_change = function(_, model)
         local dim = tonumber(model.dim)
         if dim and dim ~= cfg.dim_alpha then cfg.dim_alpha = dim; changed() end
+        local radius = tonumber(model.auto_radius)
+        if radius and radius ~= cfg.auto_radius then cfg.auto_radius = radius; changed() end
     end})
     if not doc then gear.log('loot filter: ui/filter.rml failed: ' .. tostring(err)) return end
     local function on(sel, fn) doc:on(sel, 'click', gear.guard('click ' .. sel, fn)) end
     on('#open-settings', function() settings_open = not settings_open end)
     on('#close', function() settings_open = false end)
     on('#enabled', function() cfg.enabled = not cfg.enabled; changed() end)
+    on('#auto_pickup', function() cfg.auto_pickup = not cfg.auto_pickup; changed() end)
     on('#keep_set', function() cfg.keep_set = not cfg.keep_set; changed() end)
     on('#keep_quest', function() cfg.keep_quest = not (cfg.keep_quest ~= false); changed() end)
     on('#mode1', function() cfg.classes = 'own'; changed() end)
@@ -395,9 +411,10 @@ gear.on('draw', function(state)
     if not doc then load_doc() end
     if not doc then return end
     for k, v in pairs(snapshot(visible)) do
-        if k ~= 'dim' and not same(v, last[k]) then doc.model[k] = v; last[k] = v end
+        if k ~= 'dim' and k ~= 'auto_radius' and not same(v, last[k]) then doc.model[k] = v; last[k] = v end
     end
     if tonumber(doc.model.dim) ~= cfg.dim_alpha then doc.model.dim = cfg.dim_alpha end
+    if tonumber(doc.model.auto_radius) ~= cfg.auto_radius then doc.model.auto_radius = cfg.auto_radius end
     doc:draw({layer = 'hud'})
 end)
 
