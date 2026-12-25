@@ -68,6 +68,9 @@
   "sessiontracker": [
     "sacred-gear>=0.4.1"
   ],
+  "sell-under-value": [
+    "sacred-gear>=0.4.1"
+  ],
   "shared-stash": [
     "sacred-gear>=0.4.1"
   ],

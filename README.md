@@ -26,6 +26,7 @@ The pictures are screenshots from the game, taken by a script ([how](docs/Screen
 | [**Balance editor**](docs/mods/balance-editor.md) | <img src="docs/images/balance-editor.jpg" width="220" alt="Balance editor"> | Edit the game's balance.bin in game: difficulty multipliers, creature health, skill curves, loot chances, prices, movement speed. Your own overlay, the game's file is never touched; export and import balance patches. Ctrl+Shift+B. |
 | [**Loot filter**](docs/mods/lootfilter.md) | <img src="docs/images/lootfilter.jpg" width="220" alt="Loot filter"> | Picks up only the items you want and dims the rest on the ground. F5. |
 | [**Loot log**](docs/mods/lootlog.md) | <img src="docs/images/lootlog.jpg" width="220" alt="Loot log"> | A list of what dropped and what you picked up. F3. |
+| [**Sell under value**](docs/mods/sell-under-value.md) | | Shift+left click sells a backpack item anywhere, for a part of its value. |
 | [**Companions**](docs/mods/companions.md) | <img src="docs/images/companions.jpg" width="220" alt="Companions"> | A party of heroes in single player: recruit companions of any class with their own gear, skills and experience, play any of them (click a portrait, PageDown), the others follow and fight with their combat arts, spells and combos. Home. |
 | [**Beastmaster**](docs/mods/beastmaster.md) | <img src="docs/images/beastmaster.jpg" width="220" alt="Beastmaster"> | Animals that travel with your hero: allies that fight at your level and grow with you, pets that follow and cannot be hurt. Every animal of the game, each with its own size. The companions' shared buffs reach them too. Ctrl+B. Single player and network games. |
 | [**Name editor**](docs/mods/name-editor.md) | <img src="docs/images/name-editor.jpg" width="220" alt="Name editor"> | Build character names with colors, icons and gradients; copy the raw text Sacred stores. Ctrl+Shift+N. Also a [web page](docs/name-editor/index.html). |
@@ -128,6 +129,7 @@ Each mod is a folder in `src`: `mod.lua` is the manifest (id, version, settings,
 | `src/bounty`, `src/bounty_selftest`, `src/quests_selftest` | Bounty board and daily / weekly quests: own board and quests in single player, the server's in network games, and the self tests. [Doc](docs/mods/bounty.md); logic tests `tests/bounty_hooks_test.lua`, `tests/bounty_board_test.lua`, `tests/quests_test.lua` |
 | `server-scripts/daily_quests.lua` | The game server's half of the daily and weekly quests (copy it into the server's `scripts` folder) |
 | `src/lootfilter` | Loot filter: pick up by class, quality and category, dim the rest |
+| `src/sell-under-value` | Sell backpack items anywhere for a part of their price |
 | `src/layout` | Layout editor: move the game's windows and mod panels |
 | `src/realms` | Realm picker for the online play server |
 | `src/twitch_integration`, `src/twi_sacred` | Twitch Integration: the connector's pipe and the actions (monsters, gold, heal, teleport) |
